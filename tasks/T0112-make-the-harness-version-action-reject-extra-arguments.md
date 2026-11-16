@@ -1,6 +1,7 @@
 ---
 id: T0112
 owner: "@claude"
+session: claude-20261116-53f6c0
 needs: []
 branch: task/T0112-make-the-harness-version-action-reject-extra-arguments
 worktree: .plan/work/T0112-make-the-harness-version-action-reject-extra-arguments
@@ -21,12 +22,12 @@ When the tool registers a `versions` action, the error also suggests `{{tool}} v
 Leading options that move after `version`, such as `--log-level DEBUG version`, keep working, option values included.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read ToolHarness.run, _reorder_leading_options, and the version tests in tests/test_cli.py.
-- [ ] **[Implement]** Author tests for rejected arguments, the versions hint, and kept leading options.
-- [ ] **[Verify]**    Run tests/test_cli.py and capture the expected failures.
-- [ ] **[Implement]** Reject positional arguments after version in ToolHarness.run, with the versions hint.
-- [ ] **[Verify]**    Run tests/test_cli.py and tests/test_devops_cli.py, then the full test suite.
-- [ ] **[Doc]**       Update the CLI harness tutorial and CHANGELOG.md.
+- [x] **[Read]**      Read ToolHarness.run, _reorder_leading_options, and the version tests in tests/test_cli.py.
+- [x] **[Implement]** Author tests for rejected arguments, the versions hint, and kept leading options.
+- [x] **[Verify]**    Run tests/test_cli.py and capture the expected failures.
+- [x] **[Implement]** Reject positional arguments after version in ToolHarness.run, with the versions hint.
+- [x] **[Verify]**    Run tests/test_cli.py and tests/test_devops_cli.py, then the full test suite.
+- [x] **[Doc]**       Update the CLI harness tutorial and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
