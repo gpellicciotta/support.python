@@ -1,6 +1,7 @@
 ---
 id: T0113
 owner: "@claude"
+session: claude-20261116-7f304e
 needs: []
 branch: task/T0113-let-devops-deploy-take-an-optional-version-and
 worktree: .plan/work/T0113-let-devops-deploy-take-an-optional-version-and
@@ -20,12 +21,12 @@ Bare `deploy` keeps its current behavior.
 See the companion technical specification for behavior and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Author failing unit and integration tests from the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the right reason.
-- [ ] **[Implement]** Add `root` to `DeployContext` and run command steps there.
-- [ ] **[Implement]** Add the version argument, temporary worktree, tag checks, and guaranteed cleanup.
-- [ ] **[Verify]**    Run the deploy tests and the full fast suite.
-- [ ] **[Doc]**       Update devops-scripts.md and CHANGELOG.md.
+- [x] **[Implement]** Author failing unit and integration tests from the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the right reason.
+- [x] **[Implement]** Add `root` to `DeployContext` and run command steps there.
+- [x] **[Implement]** Add the version argument, temporary worktree, tag checks, and guaranteed cleanup.
+- [x] **[Verify]**    Run the deploy tests and the full fast suite.
+- [x] **[Doc]**       Update devops-scripts.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
