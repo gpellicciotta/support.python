@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 2, duration_s: 740.6, input: 80, output: 16090, cache_read: 1949812, cache_write: 87726}
+work_duration: 386.4
 ---
 # T0112: Make the harness version action reject extra arguments, suggesting versions when the tool has it
 
@@ -33,3 +36,30 @@ Leading options that move after `version`, such as `--log-level DEBUG version`, 
 ## Execution Log
 - [2026-11-14] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-16] **[Verify]**
+  Completion validation found 2 errors; pending fix turn 1 of 2.
+  - TF018.
+  - TF020.
+
+- [2026-11-16] **[Read]**
+  Read ToolHarness.run, _reorder_leading_options, and the version tests.
+
+- [2026-11-16] **[Implement]**
+  Authored tests for rejected arguments, the versions hint, and kept leading options.
+
+- [2026-11-16] **[Verify]**
+  New tests failed with exit 0 instead of 2, as expected.
+
+- [2026-11-16] **[Implement]**
+  Rejected positional arguments after version, skipping known option values, with the versions hint.
+
+- [2026-11-16] **[Verify]**
+  Full check passed: 1293 tests, lint, and build.
+
+- [2026-11-16] **[Doc]**
+  Updated the CLI harness tutorial and CHANGELOG.md.
+  - Files touched: 3.
+  - Lines touched: 91.
+  - Reopenings: 0.
+
