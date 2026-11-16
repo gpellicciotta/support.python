@@ -5,18 +5,22 @@ session: claude-20261116-53f6c0
 needs: []
 branch: task/T0112-make-the-harness-version-action-reject-extra-arguments
 worktree: .plan/work/T0112-make-the-harness-version-action-reject-extra-arguments
-status: active
+status: completed
 started_at: "2026-11-16T09:23:22Z"
-ended_at: —
+ended_at: "2026-11-16T09:31:16Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 4, duration_s: 807.8, input: 112, output: 19232, cache_read: 2795102, cache_write: 126568}
-work_duration: 386.4
-review_status: pending
+  review: {turns: 2, duration_s: 48.2, input: 20, output: 3066, cache_read: 334828, cache_write: 46012}
+work_duration: 473.3
+review_status: approved
 review_round: 1
 review_requested_at: "2026-11-16T09:30:45Z"
+reviewed_by: "@claude"
+review_session: claude-20261116-c4b787
+completion-commit: 6f34fa5dd0757b2a9bb03800b4f39274b9e6e40f
 ---
 # T0112: Make the harness version action reject extra arguments, suggesting versions when the tool has it
 
@@ -34,7 +38,7 @@ Leading options that move after `version`, such as `--log-level DEBUG version`, 
 - [x] **[Implement]** Reject positional arguments after version in ToolHarness.run, with the versions hint.
 - [x] **[Verify]**    Run tests/test_cli.py and tests/test_devops_cli.py, then the full test suite.
 - [x] **[Doc]**       Update the CLI harness tutorial and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-14] **[Doc]**
@@ -68,4 +72,11 @@ Leading options that move after `version`, such as `--log-level DEBUG version`, 
 
 - [2026-11-16] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-11-16] **[Review]**
+  Round 1 approved by @claude: `version` with a positional argument now exits 2 with the argument named, the usage line, and a `versions` hint when.
+  - Findings: [review-findings-1.md](T0112-make-the-harness-version-action-reject-extra-arguments/review-findings-1.md).
+
+- [2026-11-16] **[Complete]**
+  Task completed successfully.
 

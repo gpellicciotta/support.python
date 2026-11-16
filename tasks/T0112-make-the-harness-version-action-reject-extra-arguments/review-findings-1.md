@@ -3,10 +3,13 @@ task: T0112
 round: 1
 verdict: approved
 reviewer: "@claude"
-reviewed_at: 2026-11-16T09:30:45Z
+reviewed_at: 2026-11-16T09:31:14Z
 reviewed_commit: "8f0958c"
 base_commit: "4d85bd5"
 branch: task/T0112-make-the-harness-version-action-reject-extra-arguments
+session: claude-20261116-c4b787
+session_agent: claude-code
+session_created_at: 2026-11-16T09:30:45Z
 ---
 # Review Findings: Task T0112 (Round 1)
 
