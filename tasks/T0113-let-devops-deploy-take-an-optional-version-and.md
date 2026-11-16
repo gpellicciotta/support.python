@@ -1,11 +1,11 @@
 ---
 id: T0113
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0113-let-devops-deploy-take-an-optional-version-and
+worktree: .plan/work/T0113-let-devops-deploy-take-an-optional-version-and
+status: active
+started_at: "2026-11-16T09:31:34Z"
 ended_at: —
 review: agent
 preview: none
