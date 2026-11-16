@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 740.6, input: 80, output: 16090, cache_read: 1949812, cache_write: 87726}
+  worker: {turns: 4, duration_s: 807.8, input: 112, output: 19232, cache_read: 2795102, cache_write: 126568}
 work_duration: 386.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-11-16T09:30:45Z"
 ---
 # T0112: Make the harness version action reject extra arguments, suggesting versions when the tool has it
 
@@ -62,4 +65,7 @@ Leading options that move after `version`, such as `--log-level DEBUG version`, 
   - Files touched: 3.
   - Lines touched: 91.
   - Reopenings: 0.
+
+- [2026-11-16] **[Review]**
+  Round 1 requested (mode: agent).
 
