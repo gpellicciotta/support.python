@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 2, duration_s: 901.8, input: 124, output: 52688, cache_read: 4209488, cache_write: 140588}
+work_duration: 463.0
 ---
 # T0113: Let devops deploy take an optional version and deploy it from a temporary worktree of its tag
 
@@ -32,3 +35,27 @@ See the companion technical specification for behavior and tests.
 ## Execution Log
 - [2026-11-16] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-16] **[Verify]**
+  Completion validation found 2 errors; pending fix turn 1 of 2.
+  - TF018.
+  - TF020.
+
+- [2026-11-16] **[Implement]**
+  Added 18 failing versioned-deploy tests to tests/test_devops_deploy.py from the technical specification.
+
+- [2026-11-16] **[Verify]**
+  Ran the new tests before implementing; all 18 failed because the CLI rejected the version argument.
+
+- [2026-11-16] **[Implement]**
+  Added DeployContext.root, defaulting to the project root, and ran command steps in it.
+
+- [2026-11-16] **[Implement]**
+  Added the optional VERSION argument, temporary tag worktree, tag checks, and guaranteed cleanup with warn-only removal failures.
+
+- [2026-11-16] **[Verify]**
+  Deploy tests pass with 46 passed, and the full fast suite passes with 1293 passed; ruff is clean.
+
+- [2026-11-16] **[Doc]**
+  Updated devops-scripts.md and CHANGELOG.md for deploy VERSION and DeployContext.root.
+
