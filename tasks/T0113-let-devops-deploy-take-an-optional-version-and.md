@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 901.8, input: 124, output: 52688, cache_read: 4209488, cache_write: 140588}
+  worker: {turns: 4, duration_s: 1102.0, input: 156, output: 56348, cache_read: 5519784, cache_write: 156770}
 work_duration: 463.0
+review_status: pending
+review_round: 1
+review_requested_at: "2026-11-16T09:41:20Z"
 ---
 # T0113: Let devops deploy take an optional version and deploy it from a temporary worktree of its tag
 
@@ -58,4 +61,7 @@ See the companion technical specification for behavior and tests.
 
 - [2026-11-16] **[Doc]**
   Updated devops-scripts.md and CHANGELOG.md for deploy VERSION and DeployContext.root.
+
+- [2026-11-16] **[Review]**
+  Round 1 requested (mode: agent).
 
