@@ -1,0 +1,36 @@
+---
+id: T0114
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0114: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
+
+## Goals
+`ReleasePipeline` freezes only the one manifest that `write_version` resolves, staging just it and `CHANGELOG.md`.
+`sync_versions` runs only after tagging and publishing, when the next development version opens.
+In support.js, root and `packages/words` share one version, so a release would tag and publish `support-words.js` at `-pre`.
+support.js therefore refuses `devops release` in its `SupportJsProject.release()` override (support.js commit `f69f055`).
+Run the version-sync hook in the freeze step too, with the release version, staging its paths in the release commit.
+Keep existing adapters working and list the new step in dry runs.
+Then support.js can drop its refusal; record that there as a follow-up.
+
+## Task Execution Steps
+- [ ] **[Decide]**    Choose between reusing `sync_versions` at freeze and adding a separate freeze hook.
+- [ ] **[Implement]** Add failing pipeline tests for freeze-time sync, staging, dry-run listing, and hook failure.
+- [ ] **[Verify]**    Run the new tests and capture their failure output.
+- [ ] **[Implement]** Call the hook in the freeze step and stage its paths in the release commit.
+- [ ] **[Verify]**    Run the fast and slow suites and confirm the new tests pass.
+- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-11-23] **[Doc]**
+  Companion task file scaffolded at task creation.

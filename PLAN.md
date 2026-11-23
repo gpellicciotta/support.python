@@ -10,4 +10,4 @@ An overview of all tasks and their planning.
 ---
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0114 Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep.
