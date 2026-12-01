@@ -108,6 +108,19 @@ class TestRuleMD004NoBoldHeading(unittest.TestCase):
         md004 = [i for i in issues if i.rule_id == "MD004"]
         self.assertEqual(md004, [])
 
+    def test_documentation_entry_labels_not_flagged(self) -> None:
+        labels = ("**Notes**", "**Errors**", "**JSON Result**", "**Response**")
+        content = b"# Title\n\n#### Create a Project\n" + b"".join(f"{label}\n- Item.\n\n".encode() for label in labels)
+        issues = self.linter.lint_content(Path("test.md"), content)
+        md004 = [i for i in issues if i.rule_id == "MD004"]
+        self.assertEqual(md004, [])
+
+    def test_other_bold_labels_still_flagged(self) -> None:
+        content = b"# Title\n\n**Notes:**\n- Item.\n\n**Remarks**\n- Item.\n"
+        issues = self.linter.lint_content(Path("test.md"), content)
+        md004 = [i for i in issues if i.rule_id == "MD004"]
+        self.assertEqual([i.line_number for i in md004], [3, 6])
+
 
 class TestRuleMD005DashBullets(unittest.TestCase):
     def setUp(self) -> None:

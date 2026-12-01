@@ -86,13 +86,20 @@ class MD003NoNumberedHeadings(Rule):
 
 
 class MD004NoBoldHeading(Rule):
-    """Rule MD004: Bold text on its own line must not be used as a heading substitute."""
+    """Rule MD004: Bold text on its own line must not be used as a heading substitute.
+
+    The entry labels that the documentation guidelines define for interface specifications are allowed, since they
+    keep one heading per command or route instead of dozens of duplicate `Notes` and `Errors` headings.
+    """
 
     rule_id, name, scope = "MD004", "no-bold-heading", "prose"
     description = "Bold text on its own line must not be used as a heading substitute"
+    entry_labels = frozenset({"**Notes**", "**Errors**", "**JSON Result**", "**Response**"})
 
     def check(self, ctx: LintContext) -> list[LintIssue]:
         """Return the MD004 issues found for the current lint context."""
+        if ctx.unquoted_line.strip() in self.entry_labels:
+            return []
         if not ctx.line.strip().startswith(">") and not ctx.unquoted_line.startswith(("- ", "|")):
             m = _RE_BOLD_HEADING.match(ctx.unquoted_line)
             if m and len(m.group(1).split()) < 8:

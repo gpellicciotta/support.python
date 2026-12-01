@@ -15,6 +15,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v3.3.4-pre
+- CLI: Made `lint-markdown` rule `MD004` allow the bold entry labels `**Notes**`, `**Errors**`, `**JSON Result**` and `**Response**` on their own lines, as the documentation guidelines define them for interface specifications ([rules.py](src/support_python/markdown/rules.py)).
 
 ## v3.3.3 [released: 2026-11-16]
 - Library: Made `get_process_cwd` in [processes.py](src/support_python/processes.py) return `None` when procfs denies a process's working directory instead of running `lsof` for it, so `list_processes(cwd=...)` and `processes list --cwd` finish in milliseconds instead of about a minute on Linux.
