@@ -345,8 +345,8 @@ class ViewCaptureEngine:
         target_path.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            exe = resolve_chrome_path(self.chrome_path)
-        except RuntimeError as exc:
+            width, height = parse_viewport(viewport)
+        except ValueError as exc:
             self._log_error(str(exc))
             return CaptureResult(
                 success=False,
@@ -357,8 +357,8 @@ class ViewCaptureEngine:
             )
 
         try:
-            width, height = parse_viewport(viewport)
-        except ValueError as exc:
+            exe = resolve_chrome_path(self.chrome_path)
+        except RuntimeError as exc:
             self._log_error(str(exc))
             return CaptureResult(
                 success=False,

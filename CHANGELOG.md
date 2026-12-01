@@ -15,6 +15,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v3.3.4-pre
+- Library: Made `ViewCaptureEngine.capture_screenshot` in [capture.py](src/support_python/capture.py) validate the viewport before looking for Chrome, so an invalid viewport fails the same way on machines without Chrome.
 - CLI: Made `lint-markdown` rule `MD004` allow the bold entry labels `**Notes**`, `**Errors**`, `**JSON Result**` and `**Response**` on their own lines, as the documentation guidelines define them for interface specifications ([rules.py](src/support_python/markdown/rules.py)).
 
 ## v3.3.3 [released: 2026-11-16]
