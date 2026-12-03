@@ -294,8 +294,8 @@ class ReleasePipeline:
         query: Runs a read-only command as ``query(argv, root)`` and returns its exit code and output.
         input_fn: Prompt function used for the typed confirmation.
         today: Returns the release date written into the CHANGELOG.md status tag.
-        sync_versions: Optional hook receiving the next development version after its manifest and changelog edits.
-            Return repository-relative changed paths to stage in the development commit; raise an exception to abort.
+        sync_versions: Optional hook receiving the release and next development versions after their edits.
+            Return repository-relative changed paths to stage in the corresponding commit; raise an exception to abort.
     """
 
     root: Path
@@ -438,13 +438,15 @@ class ReleasePipeline:
     ) -> list[_Step]:
         status = f"released: {self.today().isoformat()}"
         changed = list(dict.fromkeys(["CHANGELOG.md", version_name]))
+        freeze_add = ["git", "add", *changed]
         next_add = ["git", "add", *changed]
         steps: list[_Step] = []
         if freeze:
             steps += [
                 self._edit(root, "CHANGELOG.md", f"## v{release} [{status}]", lambda text: freeze_changelog(text, release, status)),
                 *([] if version_name == "CHANGELOG.md" else [self._set_version(root, entry, version_name, release)]),
-                self._command(root, ["git", "add", *changed]),
+                *([] if self.sync_versions is None else [self._sync_versions(release, freeze_add)]),
+                self._command(root, freeze_add),
                 self._command(root, ["git", "commit", "-m", f"Released version {release}."]),
             ]
         if self.build is not None:
@@ -463,11 +465,11 @@ class ReleasePipeline:
         ]
         return steps
 
-    def _sync_versions(self, version: str, next_add: list[str]) -> _Step:
+    def _sync_versions(self, version: str, add: list[str]) -> _Step:
         def action() -> bool:
             try:
                 paths = self.sync_versions(version) if self.sync_versions is not None else []
-                next_add.extend(path for path in dict.fromkeys(paths) if path not in next_add[2:])
+                add.extend(path for path in dict.fromkeys(paths) if path not in add[2:])
             except Exception as exc:
                 self.logger.error(f"Could not sync extra version targets: {exc}")
                 return False

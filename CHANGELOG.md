@@ -14,7 +14,8 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.4.1-pre
+## v3.4.2-pre
+- DevEx: Synchronized extra component versions in release commits before builds, tags, and publication.
 
 ## v3.4.0 [released: 2026-12-03]
 - CLI: Added `record-session` to record timed CLI, REST, and Chromium actions with redacted text and masked browser footage.

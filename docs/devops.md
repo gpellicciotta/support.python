@@ -109,10 +109,12 @@ It attaches no build artifacts and supports `--skip-checks`, `--skip-github-rele
 Use `release --dry-run --skip-github-release` to inspect a release without GitHub publication.
 
 ### Component Versions
-Override `Project.sync_versions(version)` to synchronize component versions when the release pipeline opens the next development version.
-The hook runs after the manifest and changelog edits, before staging the development commit.
-Return repository-relative changed paths; the pipeline stages them in that commit, leaving the release commit unchanged.
-Raise an exception to stop before the development commit and push; earlier release steps remain in place.
+Override `Project.sync_versions(version)` to synchronize component versions during freeze and when opening the next development version.
+The hook runs after manifest and changelog edits, before staging each corresponding commit.
+Return repository-relative changed paths for staging, or raise an exception to stop the pipeline.
+Existing overrides also run during freeze; update them to handle release versions without the `-pre` suffix.
+If the version is already frozen, the pipeline skips the freeze hook and commit.
+Earlier steps remain in place after a hook failure.
 Dry runs list the hook without invoking it. Direct `ReleasePipeline` users can supply the optional `sync_versions` callable.
 
 ### Repository Scripts

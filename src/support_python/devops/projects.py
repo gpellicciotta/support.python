@@ -84,9 +84,9 @@ class Project(ABC):
         return []
 
     def sync_versions(self, version: str) -> list[str]:
-        """Sync extra version targets after the pipeline opens the next development version.
+        """Sync extra version targets during release freeze and when opening the next development version.
 
-        Return repository-relative changed paths for the same development commit, or raise an exception to abort.
+        Return repository-relative changed paths for the corresponding commit, or raise an exception to abort.
         The default changes nothing. Dry runs never invoke this hook.
         """
         return []

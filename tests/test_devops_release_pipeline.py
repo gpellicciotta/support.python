@@ -209,14 +209,15 @@ class SyncVersionsTests(PipelineTestBase):
 
         assert read_version(self.root) == version
         assert f"## v{version}" in (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
-        assert self.gh.steps[-1][:3] != ["git", "add", "CHANGELOG.md"]
         (self.root / "component.txt").write_text(version, encoding="utf-8")
         return ["component.txt"]
 
-    def test_sync_stages_component_in_next_commit_only(self):
+    def test_sync_stages_component_in_both_commits(self):
         assert self.run_pipeline(sync_versions=self.sync, assume_yes=True) == 0
         assert git(self.root, "show", "HEAD:component.txt") == "1.0.1-pre"
-        assert "component.txt" not in git(self.root, "ls-tree", "--name-only", "v1.0.0")
+        assert git(self.root, "show", "v1.0.0:component.txt") == "1.0.0"
+        adds = [step for step in self.gh.steps if step[:2] == ["git", "add"]]
+        assert all("component.txt" in step for step in adds)
         assert git(self.root, "status", "--porcelain") == ""
         assert git(self.origin, "show", "main:component.txt") == "1.0.1-pre"
 
@@ -234,19 +235,37 @@ class SyncVersionsTests(PipelineTestBase):
         self.assert_untouched(before, origin_before)
         assert not (self.root / "component.txt").exists()
         assert "sync extra version targets to 1.0.1-pre" in self.logger.text()
+        assert "sync extra version targets to 1.0.0" in self.logger.text()
 
     def test_default_has_no_sync_step(self):
         assert self.run_pipeline(dry_run=True) == 0
         assert "sync extra version targets" not in self.logger.text()
 
-    def test_hook_failure_stops_next_commit_and_push(self):
+    def test_hook_failure_stops_release_commit_and_push(self):
         def fail(version):
             raise RuntimeError("component sync failed")
 
         assert self.run_pipeline(sync_versions=fail, assume_yes=True) == 1
         assert "component sync failed" in self.logger.text()
-        assert git(self.root, "log", "-1", "--format=%s") == "Released version 1.0.0."
-        assert self.gh.steps[-1][:3] == ["gh", "release", "create"]
+        assert git(self.root, "log", "-1", "--format=%s") == "Initial commit."
+        assert not any(step[:2] in (["git", "commit"], ["git", "tag"], ["git", "push"]) for step in self.gh.steps)
+
+    def test_workspace_manifests_are_frozen_in_tag(self):
+        git(self.root, "rm", "pyproject.toml")
+        workspace = self.root / "packages" / "words"
+        workspace.mkdir(parents=True)
+        for path in (self.root / "package.json", workspace / "package.json"):
+            path.write_text('{"version": "1.0.0-pre"}\n', encoding="utf-8")
+        git(self.root, "add", ".")
+        git(self.root, "commit", "-qm", "Added workspace manifests.")
+
+        def sync(version):
+            (workspace / "package.json").write_text(f'{{"version": "{version}"}}\n', encoding="utf-8")
+            return ["packages/words/package.json"]
+
+        assert self.run_pipeline(sync_versions=sync, assume_yes=True, skip_github_release=True) == 0
+        for path in ("package.json", "packages/words/package.json"):
+            assert '"1.0.0"' in git(self.origin, "show", f"v1.0.0:{path}")
 
     def test_cli_passes_project_hook_to_pipeline(self):
         from unittest.mock import patch
