@@ -1,0 +1,14 @@
+{
+  "T0116": {
+    "description": "Let lint-markdown rule MD004 allow the bold entry labels the documentation guidelines define for interface specifications.",
+    "purged_at": "2026-12-03"
+  },
+  "T0115": {
+    "description": "Skip the per-process lsof fallback in get_process_cwd when procfs exists, so listing by cwd no longer takes a minute on Linux.",
+    "purged_at": "2026-12-03"
+  },
+  "T0114": {
+    "description": "Treat Git-ignored paths as absent from the repository in the MD019 file-references-as-links rule.",
+    "purged_at": "2026-12-03"
+  }
+}
