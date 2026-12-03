@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 313.4, input: 51639, output: 6267, cache_read: 2115584, cache_write: 0}
+work_duration: 327.0
 ---
 # T0114: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
 
@@ -27,7 +30,7 @@ Then support.js can drop its refusal; record that there as a follow-up.
 - [x] **[Decide]**    Choose between reusing `sync_versions` at freeze and adding a separate freeze hook.
 - [x] **[Implement]** Add failing pipeline tests for freeze-time sync, staging, dry-run listing, and hook failure.
 - [x] **[Verify]**    Run the new tests and capture their failure output.
-- [ ] **[Implement]** Call the hook in the freeze step and stage its paths in the release commit.
+- [x] **[Implement]** Call the hook in the freeze step and stage its paths in the release commit.
 - [x] **[Verify]**    Run the fast and slow suites and confirm the new tests pass.
 - [x] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
