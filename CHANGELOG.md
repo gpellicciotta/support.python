@@ -14,7 +14,7 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.3.7-pre
+## v3.4.0-pre
 - CLI: Added `record-session` to record timed CLI, REST, and Chromium actions with redacted text and masked browser footage.
 - CLI: Added `record-session render` and [player.py](src/support_python/player.py) to export any recording as a self-contained offline HTML player with Play, Pause, Step, Back, speed, chapters, narration captions, gap waiting cards, and light/dark themes.
 
