@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 492.3, input: 59763, output: 18893, cache_read: 2103808, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 61.7, input: 34872, output: 1751, cache_read: 266752, cache_write: 0}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-03T09:15:49Z"
+reviewed_by: "@codex"
+review_session: codex-20261203-93ada9
+work_duration: 2599.7
 ---
 # T0117: Add a scenario recorder that runs CLI commands, REST calls and Playwright web steps for real and records them
 
@@ -40,4 +44,11 @@ Add `support_python.recording` and a `record-session` tool. A scenario is a Mark
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Rejected round 1.
+  - Findings: [review-findings-1.md](T0117-add-a-scenario-recorder-that-runs-cli-commands/review-findings-1.md).
+
+- [2026-12-03] **[Verify]**
+  Reproduced both review defects, repaired literal and path redaction, and verified masked Chromium footage by decoding a WebM frame. Recorded 1,301 fast tests, build, lint, and TF028 validation evidence.
 

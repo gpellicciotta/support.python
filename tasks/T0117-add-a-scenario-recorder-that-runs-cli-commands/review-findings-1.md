@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 2
 reviewer: "@codex"
-reviewed_at: 2026-12-03T09:15:49Z
+reviewed_at: 2026-12-03T09:16:52Z
 reviewed_commit: "d5f48f5"
 base_commit: "e53ca40"
 branch: task/T0117-add-a-scenario-recorder-that-runs-cli-commands
+session: codex-20261203-93ada9
+session_agent: codex
+session_created_at: 2026-12-03T09:15:49Z
 ---
 # Review Findings: Task T0117 (Round 1)
 
