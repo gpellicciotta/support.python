@@ -16,9 +16,10 @@
 - src/support_python/__init__.py
 - src/support_python/recording.py
 - src/support_python/player.py
-- tests/test_recording.py
-- tests/test_player.py
+- tests/test_recording_api.py
 - docs/index.md
+- docs/tutorials/scenario-recording.md
+- CHANGELOG.md
 - docs/tools/record-session.md
 
 ### Tests
