@@ -1,0 +1,230 @@
+from __future__ import annotations
+
+from base64 import b64encode
+
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from threading import Thread
+
+import pytest
+
+from support_python import recording
+
+
+def scenario(tmp_path, *actions):
+    source = tmp_path / "scenario.md"
+    source.write_text(
+        "# Demo\n\n"
+        + "\n".join(f"## Step {i}\nNarration.\n```json\n{json.dumps(action)}\n```\n" for i, action in enumerate(actions)),
+        encoding="utf-8",
+    )
+    return source
+
+
+def test_validates_entire_scenario_before_execution(tmp_path):
+    source = scenario(tmp_path, {"cli": ["touch", "marker"]}, {"cli": ["echo"], "web": {}})
+    with pytest.raises(recording.ScenarioError, match="step 2"):
+        recording.record_scenario(source, tmp_path / "out.json")
+    assert not (tmp_path / "marker").exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_cli_terminal_expectations_redaction_and_gaps(tmp_path):
+    command = "import json, os, time; time.sleep(.15); print(json.dumps({'tty': os.isatty(1), 'password': 'secret'}))"
+    source = scenario(tmp_path, {"cli": [sys.executable, "-c", command], "expect": {"json": {"/tty": True, "/password": "secret"}}})
+    result = recording.record_scenario(source, tmp_path / "out.json", gap_threshold=0.03)
+    assert result["passed"]
+    assert result["steps"][0]["exit_code"] == 0
+    assert "secret" not in result["steps"][0]["output"]
+    assert "[redacted]" in result["steps"][0]["output"]
+    assert result["gaps"][0]["duration"] > result["gaps"][0]["playback_duration"] == 0.03
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_failed_expectation_records_step_and_halts(tmp_path):
+    source = scenario(tmp_path, {"cli": [sys.executable, "-c", "raise SystemExit(4)"]}, {"cli": ["touch", "marker"]})
+    target = tmp_path / "out.json"
+    result = recording.record_scenario(source, target)
+    assert json.loads(target.read_text(encoding="utf-8")) == result
+    assert not result["passed"]
+    assert len(result["steps"]) == 1
+    assert result["steps"][0]["exit_code"] == 4
+    assert not (tmp_path / "marker").exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_redaction_applies_to_prior_steps_and_preserves_json(tmp_path):
+    payload = {
+        "host": "https://internal.example.test/status",
+        "path": "/srv/project/file",
+        "auth": "Bearer private",
+        "tag": "hidden",
+    }
+    source = scenario(
+        tmp_path,
+        {"cli": [sys.executable, "-c", f"print({json.dumps(payload)!r})"]},
+        {"cli": [sys.executable, "-c", "pass"], "redact": ["hidden"]},
+    )
+    result = recording.record_scenario(source, tmp_path / "out.json")
+    assert json.loads(result["steps"][0]["output"]) == {
+        "host": "https://[redacted]/status",
+        "path": "[redacted]",
+        "auth": "Bearer [redacted]",
+        "tag": "[redacted]",
+    }
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_cli_timeout_preserves_partial_output(tmp_path):
+    source = scenario(tmp_path, {"cli": [sys.executable, "-c", "import time; print('started', flush=True); time.sleep(10)"]})
+    result = recording.record_scenario(source, tmp_path / "out.json", timeout=0.5)
+    assert not result["passed"]
+    assert result["steps"][0]["error"] == "command timed out"
+    assert result["steps"][0]["output"] == "started\n"
+
+
+def test_rest_adapter_records_http_error_response(monkeypatch, tmp_path):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.get_method() == "POST"
+            assert json.loads(request.data) == {"sent": True}
+            raise HTTPError(request.full_url, 409, "Conflict", {"Set-Cookie": "sid=hidden"}, BytesIO(b'{"exists":true}'))
+
+    monkeypatch.setattr(recording, "build_opener", lambda *_: Opener())
+    source = scenario(
+        tmp_path,
+        {
+            "rest": {"method": "POST", "url": "http://example.test/", "json": {"sent": True}},
+            "expect": {"status": 409, "json": {"/exists": True}},
+        },
+    )
+    result = recording.record_scenario(source, tmp_path / "out.json")
+    assert result["passed"]
+    assert result["steps"][0]["headers"] == [["Set-Cookie", "[redacted]"]]
+
+
+def test_web_dispatch_uses_locator():
+    class Page:
+        def locator(self, selector):
+            assert selector == "h1"
+            return self
+
+        def inner_text(self):
+            return '{"ready":true}'
+
+    assert recording._run_web(Page(), {"action": "text", "selector": "h1"}) == {"output": '{"ready":true}'}
+
+
+def test_redaction_handles_overlapping_literals_and_quoted_paths():
+    import re
+
+    text = r'''alpha example.test omega "/home/demo/Private Folder/report.txt" "C:\Private Folder\report.txt"'''
+    result = recording._redact_text(text, re.compile("alpha example[.]test omega"))
+    assert result == '[redacted] "[redacted]" "[redacted]"'
+
+
+def _video_pixels(video_path, offset):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+        page = browser.new_page()
+        return page.evaluate(
+            """async ([data, offset]) => {
+                const video = document.createElement('video');
+                video.src = 'data:video/webm;base64,' + data;
+                await new Promise((resolve, reject) => {
+                    video.onloadeddata = resolve;
+                    video.onerror = reject;
+                });
+                video.currentTime = offset;
+                await new Promise(resolve => { video.onseeked = resolve; });
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0);
+                return [20, 100].map(x => Array.from(context.getImageData(x, 20, 1, 1).data));
+            }""",
+            [b64encode(video_path.read_bytes()).decode("ascii"), offset],
+        )
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_cli_records_real_terminal_http_and_browser(tmp_path, monkeypatch):
+    pytest.importorskip("playwright.sync_api")
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = (
+                b'{"ready":true}'
+                if self.path == "/status"
+                else b"""
+                <div style="position:fixed;inset:0;background:white"></div>
+                <div id="secret" style="position:fixed;left:0;top:0;width:90px;height:60px;background:red"></div>
+                <div style="position:fixed;left:90px;top:0;width:120px;height:60px;background:lime"></div>
+                <button style="position:fixed;top:80px"
+                    onclick="this.innerText='Done'; secret.innerHTML='<span>alpha </span><span>example.test omega</span>'">
+                    Start
+                </button>"""
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json" if self.path == "/status" else "text/html")
+            self.end_headers()
+            self.wfile.write(body)
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        url = f"http://127.0.0.1:{server.server_port}"
+        source = scenario(
+            tmp_path,
+            {"cli": [sys.executable, "-c", "print('hello')"]},
+            {"rest": {"method": "GET", "url": f"{url}/status"}, "expect": {"json": {"/ready": True}}},
+            {"web": {"action": "goto", "url": url}},
+            {"web": {"action": "click", "selector": "button"}},
+            {"cli": [sys.executable, "-c", "import time; time.sleep(0.5)"], "redact": ["alpha example.test omega"]},
+            {"web": {"action": "text", "selector": "button"}},
+        )
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            target = tmp_path / "out.json"
+            src = Path(recording.__file__).resolve().parents[1]
+            monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(src), *sys.path]))
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "support_python.tools.record_session",
+                    "record",
+                    str(source),
+                    "--output",
+                    str(target),
+                    "--format",
+                    "json",
+                ],
+                capture_output=True,
+                text=True,
+                cwd=tmp_path,
+                timeout=60,
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+    assert run.returncode == 0, run.stderr + run.stdout
+    result = json.loads(target.read_text(encoding="utf-8"))
+    assert json.loads(run.stdout) == result
+    assert [step["kind"] for step in result["steps"]] == ["cli", "rest", "web", "web", "cli", "web"]
+    assert result["steps"][-1]["output"] == "Done"
+    assert result["steps"][-1]["video_offset"] > result["steps"][2]["video_offset"] >= 0
+    video_path = tmp_path / result["video"]
+    assert video_path.read_bytes().startswith(b"\x1a\x45\xdf\xa3")
+    masked, visible = _video_pixels(video_path, result["steps"][-1]["video_offset"] - 0.2)
+    assert min(masked[:3]) > 220, masked
+    assert visible[0] < 30 and visible[1] > 220 and visible[2] < 30, visible

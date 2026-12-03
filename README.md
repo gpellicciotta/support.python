@@ -58,7 +58,7 @@ When a release is published on GitHub, [publish.yml](.github/workflows/publish.y
 The version lives in `pyproject.toml` under `[project].version`, and dependencies under `[project].dependencies`.
 
 ## Command-line tools
-Installing the package installs five standalone console scripts:
+Installing the package installs six standalone console scripts:
 
 | Tool                    | Purpose                                                               | Documentation                                                   |
 | :---------------------- | :-------------------------------------------------------------------- | :-------------------------------------------------------------- |
@@ -67,6 +67,7 @@ Installing the package installs five standalone console scripts:
 | `agent-files`           | Install or update the digest and skills in AI coding tools            | [agent-files.md](docs/tools/agent-files.md)                     |
 | `lint-markdown`         | Check and fix Markdown style and links                                | [lint-markdown.md](docs/tools/lint-markdown.md)                 |
 | `git-repository-backup` | Back up Git repositories to bare mirrors and encrypted 7-Zip archives | [git-repository-backup.md](docs/tools/git-repository-backup.md) |
+| `record-session`        | Record CLI, REST, and Chromium steps from Markdown                    | [cli-spec.md](docs/specs/cli-spec.md#record-a-scenario)         |
 
 ```bash
 processes list --cwd .

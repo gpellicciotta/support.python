@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "support-python"
-version = "3.3.5-pre"
+version = "3.3.6-pre"
 description = "General-purpose Python support library and CLI"
 readme = "README.md"
 license = "MIT"
@@ -23,6 +23,7 @@ dependencies = []
 dev = ["pytest>=8.0.0", "pytest-xdist>=3.5.0", "pytest-timeout>=2.2.0", "ruff>=0.6.0", "build>=1.0.0"]
 redis = ["redis>=5.0.0"]
 mysql = ["PyMySQL>=1.1.0"]
+recording = ["playwright>=1.51"]
 
 [project.urls]
 Repository = "https://github.com/gpellicciotta/support.python"
@@ -33,6 +34,7 @@ agent-files = "support_python.tools.agent_files:main"
 agent-digest = "support_python.tools.agent_digest:main"
 lint-markdown = "support_python.tools.lint_markdown:main"
 git-repository-backup = "support_python.tools.git_repository_backup:main"
+record-session = "support_python.tools.record_session:main"
 
 [tool.ruff]
 line-length = 132

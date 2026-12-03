@@ -5,8 +5,8 @@ Change `PLAN.md` and task frontmatter only through `plan` commands.
 <!-- END plan -->
 
 # support-python
-A general-purpose Python library and five console tools for Python clients and ops scripts, with no runtime dependencies.
-It ships `processes`, `agent-files`, `agent-digest`, `lint-markdown`, and `git-repository-backup`, plus the `support_python` library.
+A general-purpose Python library and six console tools for Python clients and ops scripts, with no required runtime dependencies.
+It ships `processes`, `agent-files`, `agent-digest`, `lint-markdown`, `git-repository-backup`, and `record-session`.
 See [README.md](README.md) for usage, [index.md](docs/index.md) for all documentation, and [devops.md](docs/devops.md) for operations.
 [migration-v2.md](docs/migration-v2.md) maps every v1.x name to its v2.0.0 replacement.
 [migration-v3.md](docs/migration-v3.md) maps every breaking change since v2.0.0 to its v3.0.0 replacement.
@@ -27,7 +27,8 @@ See [README.md](README.md) for usage, [index.md](docs/index.md) for all document
 - [git.py](src/support_python/git.py), [processes.py](src/support_python/processes.py), [files.py](src/support_python/files.py), [locking.py](src/support_python/locking.py): Git, process, file, and lock helpers.
 - [markdown/](src/support_python/markdown/): table formatting and the rule-based Markdown linter.
 - [devops/](src/support_python/devops/): `DevopsCli`, project adapters, release, deploy, and service managers.
-- [tools/](src/support_python/tools/): the five console tools; not re-exported from the package root.
+- [recording.py](src/support_python/recording.py): Markdown scenario validation, execution, and recording.
+- [tools/](src/support_python/tools/): console tool entry points.
 - [scripts/](scripts/): bootstrap, `devops.py`, and one-off repository maintenance scripts.
 - [tests/](tests/): pytest suite; [tests/tools/](tests/tools/) covers the console tools.
 - [docs/tools/](docs/tools/) and [docs/tutorials/](docs/tutorials/): per-tool references and library tutorials.

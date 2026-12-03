@@ -41,10 +41,12 @@ This project follows the cross-project [dev-guidelines](https://github.com/gpell
 - [agent-files](tools/agent-files.md): Global agent instructions, skills synchronization, `.agent-files.json` schema, and `ToolRegistry`.
 - [lint-markdown](tools/lint-markdown.md): Markdown style and link linter, rule registry, JSON profiles, and rule plugins.
 - [git-repository-backup](tools/git-repository-backup.md): Bare mirror and encrypted 7-Zip archive backup and restore.
+- [record-session](specs/cli-spec.md#record-a-scenario): Execute and record CLI, REST, and Chromium scenarios.
 
 ---
 
 ## Specifications
+- [Scenario Recording](specs/scenario-recording.md): Markdown scenarios, JSON recordings, and browser video.
 - [Agent Files Config](specs/config-agent-files.md): `.agent-files.json` sources, precedence, settings, and `tools` definitions.
 - [Lint Markdown Config](specs/config-lint-markdown.md): `.lint-markdown.json` sources, precedence, settings, and rule selection.
 - [Git Repository Backup Config](specs/config-git-repository-backup.md): User and system config file sources, settings, and password options.
