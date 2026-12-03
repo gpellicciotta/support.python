@@ -4,16 +4,18 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-03T21:41:42Z"
-ended_at: —
+ended_at: "2026-12-03T21:56:07Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T21:52:23Z"
-review_session: antigravity-20261203-f58511
+review_session: antigravity-20261203-de5208
+reviewed_by: "@gemini"
+completion-commit: 0e8dfb918eeb495d7c1acf2dde46f1bf74320567
 ---
 # T0170: Move the record-session reference from cli-spec.md to docs/tools and its JSON documents into json-output.md
 
@@ -26,6 +28,8 @@ Completion check: `.venv/Scripts/lint-markdown check --offline` passes.
 Size estimate: 4 files, 80 lines
 
 ### Declared Files
+- docs/tools/record-session.md
+- docs/specs/cli-spec.md
 - docs/specs/json-output.md
 - docs/index.md
 - README.md
@@ -36,7 +40,7 @@ Size estimate: 4 files, 80 lines
 - [x] **[Doc]**       Add `record-session` JSON documents to `json-output.md` and delete `cli-spec.md`.
 - [x] **[Doc]**       Point `docs/index.md` and `README.md` at the new page and update CHANGELOG.md.
 - [x] **[Verify]**    Run the offline Markdown linter and the link checks.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -57,4 +61,17 @@ Size estimate: 4 files, 80 lines
 
 - [2026-12-03] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gemini: Approved.
+  - Findings: [review-findings-2.md](T0170-move-the-record-session-reference-from-cli-spec/review-findings-2.md).
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 108.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
