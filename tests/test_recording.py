@@ -271,3 +271,11 @@ def test_rest_step_records_its_method_and_url(monkeypatch, tmp_path):
     assert step["method"] == "POST"
     assert step["url"] == "http://[redacted]/api/projects/7"
     assert json.loads(step["request_body"]) == {"name": "demo", "password": "[redacted]"}
+
+
+def test_redaction_keeps_numeric_values_of_secret_looking_keys():
+    text = '{"tokens": 19836, "recognized_tokens": 19836, "recovered_tokens": 0, "token": "abc123", "api_key": 42.5}'
+    result = recording._redact_text(text, None)
+    assert '"tokens": 19836' in result and '"recognized_tokens": 19836' in result and '"recovered_tokens": 0' in result
+    assert '"token": "[redacted]"' in result
+    assert '"api_key": 42.5' in result

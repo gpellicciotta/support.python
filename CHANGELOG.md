@@ -15,6 +15,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v3.4.2-pre
+- CLI: Kept numeric values of secret-looking keys, such as `"tokens": 19836`, unredacted in `record-session` recordings.
 
 ## v3.4.1 [released: 2026-12-03]
 - CLI: Fixed `record-session` over-redacting file names, packages, data sets and route paths; it now redacts only machine paths, localhost, IP addresses and this host, and records each CLI command and REST method, URL and body.

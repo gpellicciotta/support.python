@@ -339,6 +339,9 @@ def _redact_text(value: str, literals: Optional[re.Pattern[str]]) -> str:
     value = _COOKIE_HEADER.sub(r"\g<1>[redacted]", value)
 
     def redact_credential(match: re.Match[str]) -> str:
+        # Bare numbers are counts or limits, such as `"tokens": 19836`, never credentials.
+        if re.fullmatch(r"-?\d+(?:\.\d+)?", match[2]):
+            return match[0]
         quote = match[2][0] if match[2][0] in "\"'" else ""
         return f"{match[1]}{quote}{_REDACTED}{quote}"
 
