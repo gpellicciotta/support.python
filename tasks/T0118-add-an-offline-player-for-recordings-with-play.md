@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 308.2, input: 170304, output: 37315, cache_read: 2963448}
-review_status: pending
+  review: {turns: 1, duration_s: 75.8, input: 34, output: 8558, cache_read: 796151, cache_write: 54212}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-03T10:04:57Z"
+reviewed_by: "@claude"
+review_session: claude-20261203-6d5100
+work_duration: 389.5
 ---
 # T0118: Add an offline player for recordings with Play, Step, Back, speed, chapters and narration captions
 
@@ -40,4 +44,11 @@ Render any recording of the recorder as one self-contained HTML page that opens 
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @claude: Rejected: the player renders well and its tests pass, but four defects remain.
+  - Findings: [review-findings-1.md](T0118-add-an-offline-player-for-recordings-with-play/review-findings-1.md).
+
+- [2026-12-03] **[Implement]**
+  Fixed WebM sync during Play, Step playback to next boundary, JSON decode exit code 1, and ruff formatting.
 
