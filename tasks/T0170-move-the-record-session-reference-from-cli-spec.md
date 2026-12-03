@@ -68,8 +68,8 @@ Size estimate: 4 files, 80 lines
 
 - [2026-12-03] **[Verify]**
   Recorded task outcomes.
-  - Files touched: 6.
-  - Lines touched: 108.
+  - Files touched: 3.
+  - Lines touched: 39.
   - Reopenings: 0.
 
 - [2026-12-03] **[Complete]**
