@@ -4,16 +4,18 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-03T21:56:59Z"
-ended_at: —
+ended_at: "2026-12-03T22:12:03Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T22:09:12Z"
-review_session: antigravity-20261203-cda83b
+review_session: antigravity-20261203-592e05
+reviewed_by: "@gemini"
+completion-commit: 533654b5d98e179e386f7779dcc733591cf57252
 ---
 # T0171: Export the scenario recording and player API from the package root and document it in a library tutorial
 
@@ -29,7 +31,7 @@ Add a library tutorial for recording scenarios and rendering players from Python
 - [x] **[Verify]**    Run the affected tests and the integration scenario.
 - [x] **[Doc]**       Write `docs/tutorials/scenario-recording.md` and link it from the index and tool reference.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -50,4 +52,17 @@ Add a library tutorial for recording scenarios and rendering players from Python
 
 - [2026-12-03] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gemini: Approved.
+  - Findings: [review-findings-2.md](T0171-export-the-scenario-recording-and-player-api-from/review-findings-2.md).
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 18.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
