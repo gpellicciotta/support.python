@@ -1,10 +1,10 @@
 ---
-id: T0114
+id: T0169
 owner: "@codex"
 session: codex-20261203-5c4c29
 needs: []
-branch: task/T0114-let-releasepipeline-sync-extra-version-files-in-the
-worktree: .plan/work/T0114-let-releasepipeline-sync-extra-version-files-in-the
+branch: task/T0169-let-releasepipeline-sync-extra-version-files-in-the
+worktree: .plan/work/T0169-let-releasepipeline-sync-extra-version-files-in-the
 status: completed
 started_at: "2026-12-03T17:12:08Z"
 ended_at: "2026-12-03T17:21:25Z"
@@ -20,9 +20,9 @@ review_round: 1
 review_requested_at: "2026-12-03T17:19:11Z"
 reviewed_by: "@codex"
 review_session: codex-20261203-fcd500
-completion-commit: 2cedce78130e5b7734cebbd2e4719373bca59b11
+completion-commit: 35fdb0ec3dffe9d9903fbf3544f041f0860ffc33
 ---
-# T0114: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
+# T0169: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
 
 ## Goals
 `ReleasePipeline` freezes only the one manifest that `write_version` resolves, staging just it and `CHANGELOG.md`.
@@ -71,7 +71,7 @@ Then support.js can drop its refusal; record that there as a follow-up.
 
 - [2026-12-03] **[Review]**
   Round 1 approved by @codex: [Decided]** Approved.
-  - Findings: [review-findings-1.md](T0114-let-releasepipeline-sync-extra-version-files-in-the/review-findings-1.md).
+  - Findings: [review-findings-1.md](T0169-let-releasepipeline-sync-extra-version-files-in-the/review-findings-1.md).
 
 - [2026-12-03] **[Complete]**
   Task completed successfully.
