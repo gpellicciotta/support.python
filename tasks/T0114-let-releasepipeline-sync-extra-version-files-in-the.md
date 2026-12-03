@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 332.0, input: 106209, output: 6589, cache_read: 2329088, cache_write: 0}
+  worker: {turns: 3, duration_s: 365.6, input: 113283, output: 6955, cache_read: 2743936, cache_write: 0}
 work_duration: 368.5
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T17:19:11Z"
 ---
 # T0114: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
 
@@ -58,4 +61,7 @@ Then support.js can drop its refusal; record that there as a follow-up.
 
 - [2026-12-03] **[Implement]**
   Added freeze synchronization and regression coverage for staging, dry runs, failures, and workspace manifests.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: agent).
 
