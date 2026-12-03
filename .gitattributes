@@ -1,0 +1,3 @@
+.next-id text eol=lf
+.allocation-namespace text eol=lf
+reservations/** text eol=lf
