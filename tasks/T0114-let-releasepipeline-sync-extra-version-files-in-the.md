@@ -1,11 +1,11 @@
 ---
 id: T0114
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0114-let-releasepipeline-sync-extra-version-files-in-the
+worktree: .plan/work/T0114-let-releasepipeline-sync-extra-version-files-in-the
+status: active
+started_at: "2026-12-03T17:12:08Z"
 ended_at: —
 review: agent
 preview: none
