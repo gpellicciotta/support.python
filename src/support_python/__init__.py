@@ -200,7 +200,9 @@ from .processes import (
     terminate_process_tree,
     windows_parent_map,
 )
+from .player import render_recording, render_recording_file
 from .ratelimit import TaskRateLimiter
+from .recording import ScenarioError, ScenarioStep, load_scenario, record_scenario, validate_options
 from .sql import (
     ColumnRule,
     KEEP,
@@ -436,6 +438,14 @@ __all__ = [
     "run_capture",
     "run_capture_cli",
     "run_tour",
+    # Recording
+    "ScenarioError",
+    "ScenarioStep",
+    "load_scenario",
+    "validate_options",
+    "record_scenario",
+    "render_recording",
+    "render_recording_file",
     # DevOps
     "CloudSqlProxyManager",
     "EXIT_COMMAND_NOT_FOUND",

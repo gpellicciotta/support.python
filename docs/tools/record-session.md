@@ -2,6 +2,7 @@
 
 Scenario recorder and offline player exporter implemented in [record_session.py](../../src/support_python/tools/record_session.py) and exposed on the command line as `record-session`.
 Specifications: [scenario and recording format](../specs/scenario-recording.md) and [JSON output](../specs/json-output.md).
+Library use: [scenario recording tutorial](../tutorials/scenario-recording.md).
 
 ---
 

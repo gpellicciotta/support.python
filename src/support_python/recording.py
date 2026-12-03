@@ -28,6 +28,8 @@ from uuid import uuid4
 
 from .files import atomic_write_text
 
+__all__ = ["ScenarioError", "ScenarioStep", "load_scenario", "validate_options", "record_scenario"]
+
 _WEB_ARGUMENTS = {
     "goto": {"url"},
     "click": {"selector"},

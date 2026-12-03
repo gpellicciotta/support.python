@@ -11,6 +11,8 @@ from typing import Any, Optional
 
 from .files import atomic_write_text
 
+__all__ = ["render_recording", "render_recording_file"]
+
 _HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>

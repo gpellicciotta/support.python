@@ -14,7 +14,8 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.4.4-pre
+## v3.5.0-pre
+- Library: Exported the scenario recording and offline player functions from `support_python`, with a [scenario recording tutorial](docs/tutorials/scenario-recording.md).
 - Docs: Moved the `record-session` reference to [record-session.md](docs/tools/record-session.md) and its JSON documents into [json-output.md](docs/specs/json-output.md), removing `docs/specs/cli-spec.md`.
 
 ## v3.4.2 [released: 2026-12-03]
