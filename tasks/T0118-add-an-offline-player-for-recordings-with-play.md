@@ -1,0 +1,27 @@
+---
+id: T0118
+owner: ~
+needs: ['T0117']
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0118: Add an offline player for recordings with Play, Step, Back, speed, chapters and narration captions
+
+## Goals
+Render any recording of the recorder as one self-contained HTML page that opens from disk: a terminal view for CLI steps, request and response cards with progress for REST steps, and the video with step markers for web steps. Controls: Play, Pause, Step (run to the next step and pause), Back, speed, a chapter list and a caption showing each step's narration; keyboard shortcuts for each. Marked gaps show as a short waiting card. Follow the UI guidelines' themes and accessibility rules; verify with Playwright screenshots in both themes.
+
+## Task Execution Steps
+- [ ] **[Implement]** Implement required changes for T0118.
+- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-03] **[Doc]**
+  Companion task file scaffolded at task creation.
