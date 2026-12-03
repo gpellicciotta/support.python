@@ -1,11 +1,11 @@
 ---
 id: T0117
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0117-add-a-scenario-recorder-that-runs-cli-commands
+worktree: .plan/work/T0117-add-a-scenario-recorder-that-runs-cli-commands
+status: active
+started_at: "2026-12-03T09:07:32Z"
 ended_at: —
 review: agent
 preview: none
