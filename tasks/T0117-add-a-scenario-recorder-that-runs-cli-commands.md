@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 492.3, input: 59763, output: 18893, cache_read: 2103808, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T09:15:49Z"
 ---
 # T0117: Add a scenario recorder that runs CLI commands, REST calls and Playwright web steps for real and records them
 
@@ -32,4 +37,7 @@ Add `support_python.recording` and a `record-session` tool. A scenario is a Mark
 
 - [2026-12-03] **[Verify]**
   Verified 1,300 fast tests and a real Chromium end-to-end recording. Ruff, Markdown lint, source and wheel builds, and installed console smoke checks passed. Captured command output in validation-proof.md.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: agent).
 
