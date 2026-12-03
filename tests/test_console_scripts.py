@@ -23,6 +23,7 @@ EXPECTED_SCRIPTS = {
     "agent-digest": "support_python.tools.agent_digest:main",
     "lint-markdown": "support_python.tools.lint_markdown:main",
     "git-repository-backup": "support_python.tools.git_repository_backup:main",
+    "record-session": "support_python.tools.record_session:main",
 }
 
 
