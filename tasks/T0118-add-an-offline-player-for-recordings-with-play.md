@@ -1,11 +1,11 @@
 ---
 id: T0118
-owner: ~
-needs: ['T0117']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0118-add-an-offline-player-for-recordings-with-play
+worktree: .plan/work/T0118-add-an-offline-player-for-recordings-with-play
+status: active
+started_at: "2026-12-03T09:59:46Z"
 ended_at: —
 review: agent
 preview: none

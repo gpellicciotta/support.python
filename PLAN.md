@@ -11,7 +11,7 @@ An overview of all tasks and their planning.
 - [x] T0112 Make the harness version action reject extra arguments, suggesting versions when the tool has it.
 - [x] T0113 Let devops deploy take an optional version and deploy it from a temporary worktree of its tag.
 - [x] T0117 Add a scenario recorder that runs CLI commands, REST calls and Playwright web steps for real and records them.
-- [ ] T0118 [needs: T0117] Add an offline player for recordings with Play, Step, Back, speed, chapters and narration captions.
+- [~] T0118 [owner: @gemini] Add an offline player for recordings with Play, Step, Back, speed, chapters and narration captions.
 
 ---
 
