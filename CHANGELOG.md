@@ -14,7 +14,8 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.4.3-pre
+## v3.4.4-pre
+- Docs: Moved the `record-session` reference to [record-session.md](docs/tools/record-session.md) and its JSON documents into [json-output.md](docs/specs/json-output.md), removing `docs/specs/cli-spec.md`.
 
 ## v3.4.2 [released: 2026-12-03]
 - CLI: Kept numeric values of secret-looking keys, such as `"tokens": 19836`, unredacted in `record-session` recordings.

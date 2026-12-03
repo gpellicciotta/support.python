@@ -1,6 +1,6 @@
 # Specification: JSON Output Documents
 
-Every `--format json` document of the five tools and the shared `config` command group.
+Every `--format json` document of the six tools and the shared `config` command group.
 Sources are the tool modules in [tools/](../../src/support_python/tools/) and [config.py](../../src/support_python/config.py).
 
 ---
@@ -253,9 +253,38 @@ One object, printed once the source and target are resolved.
 {"status": "restored", "kind": "mirror", "source": "D:/backups/app.git", "target": "C:/restore/app", "branch": "main"}
 ```
 
+## `record-session`
+### `record`
+The [recording document](scenario-recording.md#recording), also when a step fails; exit code `1` then reports the failure.
+
+With `--dry-run`, one object listing the planned step kinds in scenario order:
+
+| Field   | Type          | Meaning                             |
+| :------ | :------------ | :---------------------------------- |
+| `steps` | array[string] | Step kinds: `cli`, `rest`, or `web` |
+
+```json
+{"steps": ["cli", "rest", "web"]}
+```
+
+### `render`
+One object summarizing the written player.
+
+| Field       | Type    | Meaning                                    |
+| :---------- | :------ | :----------------------------------------- |
+| `recording` | string  | Recording path, as given                   |
+| `output`    | string  | Player path                                |
+| `title`     | string  | Recording title; empty when it has none    |
+| `steps`     | integer | Number of recorded steps                   |
+| `video`     | boolean | Whether a recorded WebM video was embedded |
+
+```json
+{"recording": "out.json", "output": "out.html", "title": "Check the service", "steps": 3, "video": false}
+```
+
 ## `config` Command Group
 `agent-files`, `lint-markdown`, and `git-repository-backup` share `config`.
-`processes` and `agent-digest` have no `config` command.
+`processes`, `agent-digest`, and `record-session` have no `config` command.
 
 ### `config list`
 `{"settings": [entry, ...]}`
