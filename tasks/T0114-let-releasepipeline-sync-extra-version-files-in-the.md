@@ -12,8 +12,8 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 313.4, input: 51639, output: 6267, cache_read: 2115584, cache_write: 0}
-work_duration: 327.0
+  worker: {turns: 2, duration_s: 332.0, input: 106209, output: 6589, cache_read: 2329088, cache_write: 0}
+work_duration: 368.5
 ---
 # T0114: Let ReleasePipeline sync extra version files in the freeze commit, so npm workspace monorepos release in lockstep
 
@@ -47,4 +47,15 @@ Then support.js can drop its refusal; record that there as a follow-up.
 
 - [2026-12-03] **[Verify]**
   Fast suite passed 1293 tests; pipeline slow suite passed 36 tests. Changed Markdown passed lint; frozen fixtures fail repository-wide lint.
+
+- [2026-12-03] **[Verify]**
+  Completion validation found 2 errors; pending fix turn 1 of 2.
+  - TF019.
+  - TF020.
+
+- [2026-12-03] **[Decided]**
+  Reuse sync_versions for freeze and development; existing overrides also receive the release version.
+
+- [2026-12-03] **[Implement]**
+  Added freeze synchronization and regression coverage for staging, dry runs, failures, and workspace manifests.
 
