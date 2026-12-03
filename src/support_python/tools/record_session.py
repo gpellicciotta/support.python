@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from argparse import ArgumentParser, Namespace
+import json
 from pathlib import Path
 from typing import Optional, Sequence
 
 from support_python.cli import PROJECT_VERSION, ToolHarness
 from support_python.logging import CliLogger
+from support_python.player import render_recording_file
 from support_python.recording import ScenarioError, load_scenario, record_scenario, validate_options
 from support_python.tools import TOOLS_COPYRIGHT
 
@@ -45,6 +47,29 @@ def _record(args: Namespace, logger: CliLogger) -> int:
     return 0 if args.dry_run or result["passed"] else 1
 
 
+def _configure_render(parser: ArgumentParser) -> None:
+    parser.add_argument("recording", type=Path, help="recorded JSON session file")
+    parser.add_argument("-o", "--output", type=Path, default=None, help="destination HTML player (default: recording stem .html)")
+    ToolHarness.add_format_option(parser)
+
+
+def _render(args: Namespace, logger: CliLogger) -> int:
+    target = args.output if args.output is not None else args.recording.with_suffix(".html")
+    try:
+        result = render_recording_file(args.recording, target)
+    except (json.JSONDecodeError, OSError, UnicodeError) as exc:
+        logger.error(f"Could not read the recording or write the player: {exc}")
+        return 1
+    except ValueError as exc:
+        logger.error(str(exc))
+        return 2
+    if args.format == "json":
+        logger.emit_json(result, indent=2)
+    else:
+        logger.emit(f"Rendered {result['steps']} steps to {target}.")
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run the record-session console tool."""
     harness = ToolHarness(
@@ -59,6 +84,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         _record,
         configure_parser=_configure,
         usage_suffix="{{scenario-path}} --output {{recording-path}} [options]",
+    )
+    harness.add_action(
+        "render",
+        "Render a JSON recording as a self-contained HTML player.",
+        _render,
+        configure_parser=_configure_render,
+        usage_suffix="{{recording-path}} [--output {{html-path}}]",
     )
     return harness.run(argv)
 

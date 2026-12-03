@@ -66,3 +66,12 @@ Each gap contains `offset`, `duration`, `playback_offset`, and `playback_duratio
 Text redaction covers credential labels, authentication and cookie headers, URL hosts and user information, absolute paths, and explicit literals. Use explicit literals for unlabelled secrets or host aliases.
 
 Chromium masks elements containing matching DOM text, including matches spanning adjacent elements. It also masks password controls and matching form values. Masked elements retain their layout and the original values used by actions and expectations. Masks apply before capture and update as the document changes. The WebM retains native timing. Keep sensitive content out of raster images, canvas, embedded video, CSS-generated text, and closed shadow roots.
+
+## Offline Player
+Use `record-session render` or `render_recording_file` to export any recording as a single self-contained HTML file that opens directly from disk without network access.
+
+- CLI steps render in a terminal panel with exit status.
+- REST steps render request and response cards with progress, status, headers, and formatted JSON output.
+- Web steps embed any recorded WebM video with interactive step markers.
+- Marked gaps display a waiting card during playback.
+- Controls include Play/Pause (`Space` or `k`), Step (`n` or `ArrowRight`), Back (`p` or `ArrowLeft`), speed (`[` / `]`), chapter navigation, narration captions, and light/dark/system themes (`t`).
