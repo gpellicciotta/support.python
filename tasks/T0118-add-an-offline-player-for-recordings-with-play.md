@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 308.2, input: 170304, output: 37315, cache_read: 2963448}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T10:04:57Z"
 ---
 # T0118: Add an offline player for recordings with Play, Step, Back, speed, chapters and narration captions
 
@@ -32,4 +37,7 @@ Render any recording of the recorder as one self-contained HTML page that opens 
 
 - [2026-12-03] **[Verify]**
   Verified fast suite, Playwright controls/themes, ruff, and Markdown specs.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: agent).
 
