@@ -350,3 +350,33 @@ def test_offline_player_syncs_embedded_webm_during_play(tmp_path):
         )
         page.keyboard.press("Home")
         assert page.evaluate("document.getElementById('web-video').paused") is True
+
+
+def test_player_shows_prompt_lines_scrolls_and_keeps_controls_on_top():
+    data = _sample_recording()
+    data["steps"][0]["command"] = "tool status --verbose"
+    html = player.render_recording(data)
+    assert '<option value="0.5" selected>0.5x</option>' in html
+    assert "speed: 0.5," in html
+    assert html.index('class="controls-bar"') < html.index('class="workspace"')
+    assert "position: sticky" in html.split(".controls-bar {", 1)[1].split("}", 1)[0]
+    terminal = html.split(".terminal-frame {", 1)[1].split("}", 1)[0]
+    assert "max-height" in terminal and "overflow-y: auto" in terminal
+    history = html.split(".terminal-history {", 1)[1].split("}", 1)[0]
+    assert "white-space: pre-wrap" in history
+    assert '"$ " + ' in html
+    assert '"# " + steps[p].title' not in html
+
+
+def test_rest_card_shows_the_request_and_holds_the_response_until_the_step_ends():
+    html = player.render_recording(_sample_recording())
+    assert 'id="rest-request-line"' in html and 'id="rest-request-body"' in html
+    assert 'id="rest-response-wait"' in html
+    assert "restResponseContent.hidden = progress < 0.99;" in html
+    names = html.split(".headers-table th {", 1)[1].split("}", 1)[0]
+    assert "white-space: nowrap" in names
+
+
+def test_web_panel_has_no_duplicate_step_markers():
+    html = player.render_recording(_sample_recording(video_name="clip.webm"))
+    assert "web-marker" not in html

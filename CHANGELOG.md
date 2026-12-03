@@ -14,7 +14,9 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.4.2-pre
+## v3.4.1-pre
+- CLI: Fixed `record-session` over-redacting file names, packages, data sets and route paths; it now redacts only machine paths, localhost, IP addresses and this host, and records each CLI command and REST method, URL and body.
+- CLI: Improved the offline player: prompt lines, a scrolling terminal that keeps line breaks, sticky one-row controls, 0.5x default speed, REST responses shown once the step ends, unwrapped header names, and no duplicate web step markers.
 - DevEx: Synchronized extra component versions in release commits before builds, tags, and publication.
 
 ## v3.4.0 [released: 2026-12-03]

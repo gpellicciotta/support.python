@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shlex
 from selectors import DefaultSelector, EVENT_READ
 import socket
 import subprocess
@@ -308,9 +309,26 @@ _COOKIE_HEADER = re.compile(r"(?im)\b((?:set-cookie|cookie|(?:proxy-)?authorizat
 _CREDENTIAL_ARGUMENT = re.compile(rf"""(?ix)(--{_SECRET_KEY}\s+|\bbearer\s+)(?:"[^"]*"|'[^']*'|[^\s,;"']+)""")
 _CREDENTIAL = re.compile(rf"""(?ix)(?<![\w-])({_SECRET_KEY}["']?\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;}}&]+)""")
 _URL_HOST = re.compile(r"(?i)(https?://)[^/\s\"'<>?#]+")
-_QUOTED_PATH = re.compile(r"""(["'])((?:[A-Za-z]:[\\/]|\\\\|/)(?:(?!\1)[^\r\n])+)(\1)""")
-_PATH = re.compile(r"""(?<![^\s"'=(\[])((?:[A-Za-z]:[\\/]|\\\\|/)[^\s"'<>;,()\[\]{}]+)""")
-_HOST = re.compile(r"(?i)(?<![\w@])(?:localhost|(?:\d{1,3}\.){3}\d{1,3}|(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]{1,62})(?![\w-])")
+# Machine paths start at a drive, a UNC share, or a root that holds user or machine data; route paths such as
+# `/api/...` and relative file names stay readable.
+_MACHINE_ROOT = r"(?:[A-Za-z]:[\\/]|\\\\|/(?:home|Users|root|tmp|var|mnt|media|opt|srv|private|run|Volumes|data)(?=[\\/]))"
+_QUOTED_PATH = re.compile(rf"""(["'])({_MACHINE_ROOT}(?:(?!\1)[^\r\n])*)(\1)""")
+_PATH = re.compile(rf"""(?<![^\s"'=(\[])({_MACHINE_ROOT}[^\s"'<>;,()\[\]{{}}]*)""")
+
+
+def _machine_names() -> list[str]:
+    names = {socket.gethostname(), socket.getfqdn()}
+    names |= {name.split(".", 1)[0] for name in names}
+    return sorted((name for name in names if name and name != "localhost"), key=len, reverse=True)
+
+
+# Hosts are redacted by name only when they are this machine, localhost, or an IPv4 address: a generic dotted-name
+# rule also hid file names, Java packages and data set names.
+_HOST = re.compile(
+    r"(?i)(?<![\w@.])(?:localhost|(?:\d{1,3}\.){3}\d{1,3}"
+    + "".join("|" + re.escape(name) for name in _machine_names())
+    + r")(?![\w-])"
+)
 _TERMINAL_ESCAPE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~])")
 
 
@@ -567,6 +585,12 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                     "offset": step_start - start,
                     "output": "",
                 }
+                if step.kind == "cli":
+                    entry["command"] = redact(shlex.join(step.action))
+                elif step.kind == "rest":
+                    entry.update(method=step.action["method"], url=redact(step.action["url"]))
+                    if "json" in step.action:
+                        entry["request_body"] = redact(json.dumps(step.action["json"], indent=2))
                 try:
                     if step.kind == "cli":
                         result = _run_cli(step.action, source.resolve().parent, timeout, events)

@@ -395,6 +395,8 @@ button, select, input {
 }
 
 .terminal-frame {
+  max-height: 60vh;
+  overflow-y: auto;
   background: var(--color-terminal-bg);
   color: var(--color-terminal-text);
   border-radius: var(--radius-md);
@@ -413,6 +415,8 @@ button, select, input {
 }
 
 .terminal-history {
+  white-space: pre-wrap;
+  word-break: break-word;
   color: var(--color-terminal-muted);
   border-bottom: 1px solid var(--color-border);
   padding-bottom: var(--space-sm);
@@ -484,6 +488,16 @@ button, select, input {
   word-break: break-word;
 }
 
+.headers-table th {
+  white-space: nowrap;
+  word-break: normal;
+  vertical-align: top;
+}
+
+.request-line {
+  font-weight: 600;
+}
+
 .video-box {
   width: 100%;
   background: var(--color-terminal-bg);
@@ -503,39 +517,26 @@ button, select, input {
   display: block;
 }
 
-.web-markers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-top: var(--space-md);
-}
 
-.web-marker {
-  min-height: 44px;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-  cursor: pointer;
-  font-size: 0.8125rem;
-}
 
-.web-marker[aria-current="step"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  color: var(--color-accent);
-  font-weight: 700;
-}
 
 .controls-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
   box-shadow: var(--shadow-sm);
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-md);
+}
+
+.controls-bar .timeline-row {
+  flex: 1 1 320px;
 }
 
 .timeline-row {
@@ -696,6 +697,28 @@ kbd {
     </div>
   </header>
 
+    <section class="controls-bar" aria-label="Playback controls">
+      <div class="timeline-row">
+        <input id="timeline-range" type="range" min="0" max="1" step="0.01" value="0" aria-label="Playback timeline">
+        <span id="time-readout" class="time-readout">0.0s / 0.0s</span>
+      </div>
+      <div class="transport-row">
+        <button id="btn-back" type="button" class="btn" aria-keyshortcuts="p ArrowLeft">Back</button>
+        <button id="btn-play" type="button" class="btn btn-primary" aria-pressed="false" aria-keyshortcuts="Space k">Play</button>
+        <button id="btn-step" type="button" class="btn" aria-keyshortcuts="n ArrowRight">Step</button>
+        <label class="speed-label" for="speed-select">
+          Speed
+          <select id="speed-select" class="speed-select" aria-label="Playback speed">
+            <option value="0.5" selected>0.5x</option>
+            <option value="1">1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </label>
+      </div>
+      </section>
+
   <section class="caption-bar" aria-label="Step narration" aria-live="polite">
     <div class="caption-header">
       <span id="caption-step-num" class="badge badge-accent"></span>
@@ -735,6 +758,8 @@ kbd {
         <div class="rest-grid">
           <div class="rest-card">
             <h3>Request</h3>
+            <pre id="rest-request-line" class="code-block request-line"></pre>
+            <pre id="rest-request-body" class="code-block" hidden></pre>
             <div id="rest-request-meta" class="meta-line"></div>
             <div class="progress-track" aria-label="Request progress">
               <div id="rest-progress" class="progress-fill"></div>
@@ -743,10 +768,13 @@ kbd {
           </div>
           <div class="rest-card">
             <h3>Response</h3>
-            <table class="headers-table" aria-label="Response headers">
-              <tbody id="rest-headers-body"></tbody>
-            </table>
-            <pre id="rest-response-body" class="code-block"></pre>
+            <p id="rest-response-wait" class="meta-line">Waiting for the response...</p>
+            <div id="rest-response-content">
+              <table class="headers-table" aria-label="Response headers">
+                <tbody id="rest-headers-body"></tbody>
+              </table>
+              <pre id="rest-response-body" class="code-block"></pre>
+            </div>
           </div>
         </div>
       </section>
@@ -758,30 +786,14 @@ kbd {
         </div>
         <div id="video-container" class="video-box"></div>
         <pre id="web-output" class="code-block" hidden></pre>
-        <div id="web-markers" class="web-markers" role="group" aria-label="Web step markers"></div>
       </section>
 
-      <section class="controls-bar" aria-label="Playback controls">
-        <div class="timeline-row">
-          <input id="timeline-range" type="range" min="0" max="1" step="0.01" value="0" aria-label="Playback timeline">
-          <span id="time-readout" class="time-readout">0.0s / 0.0s</span>
-        </div>
-        <div class="transport-row">
-          <button id="btn-back" type="button" class="btn" aria-keyshortcuts="p ArrowLeft">Back</button>
-          <button id="btn-play" type="button" class="btn btn-primary" aria-pressed="false" aria-keyshortcuts="Space k">Play</button>
-          <button id="btn-step" type="button" class="btn" aria-keyshortcuts="n ArrowRight">Step</button>
-          <label class="speed-label" for="speed-select">
-            Speed
-            <select id="speed-select" class="speed-select" aria-label="Playback speed">
-              <option value="0.5">0.5x</option>
-              <option value="1" selected>1x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-              <option value="4">4x</option>
-            </select>
-          </label>
-        </div>
-        <details id="shortcuts-details" class="shortcuts-details">
+    </div>
+
+    <aside class="chapters-panel" aria-label="Chapter list">
+      <h2>Chapters</h2>
+      <ol id="chapter-list" class="chapter-list"></ol>
+      <details id="shortcuts-details" class="shortcuts-details">
           <summary>Keyboard shortcuts (?)</summary>
           <ul class="shortcuts-list">
             <li><kbd>Space</kbd> / <kbd>k</kbd> Play or Pause</li>
@@ -792,12 +804,6 @@ kbd {
             <li><kbd>t</kbd> Cycle theme</li>
           </ul>
         </details>
-      </section>
-    </div>
-
-    <aside class="chapters-panel" aria-label="Chapter list">
-      <h2>Chapters</h2>
-      <ol id="chapter-list" class="chapter-list"></ol>
     </aside>
   </main>
 </div>
@@ -838,7 +844,7 @@ kbd {
   var state = {
     currentTime: 0,
     playing: false,
-    speed: 1,
+    speed: 0.5,
     activeIndex: 0,
     stopAtTime: null,
     stopTargetIndex: null,
@@ -874,6 +880,16 @@ kbd {
   var restPanel = document.getElementById("rest-panel");
   var restStatus = document.getElementById("rest-status");
   var restRequestMeta = document.getElementById("rest-request-meta");
+  var restRequestLine = document.getElementById("rest-request-line");
+  var restRequestBody = document.getElementById("rest-request-body");
+  var restResponseWait = document.getElementById("rest-response-wait");
+  var restResponseContent = document.getElementById("rest-response-content");
+  var terminalFrame = document.querySelector(".terminal-frame");
+
+  // A CLI step shows its command as a prompt line; recordings made before commands were stored show the title.
+  function promptOf(s) {
+    return s.command ? "$ " + s.command : "# " + s.title;
+  }
   var restProgress = document.getElementById("rest-progress");
   var restProgressLabel = document.getElementById("rest-progress-label");
   var restHeadersBody = document.getElementById("rest-headers-body");
@@ -883,7 +899,6 @@ kbd {
   var webOffsetBadge = document.getElementById("web-offset-badge");
   var videoContainer = document.getElementById("video-container");
   var webOutput = document.getElementById("web-output");
-  var webMarkers = document.getElementById("web-markers");
 
   var timelineRange = document.getElementById("timeline-range");
   var timeReadout = document.getElementById("time-readout");
@@ -947,22 +962,6 @@ kbd {
     li.appendChild(btn);
     chapterList.appendChild(li);
     chapterButtons.push(btn);
-  });
-
-  var webMarkerEntries = [];
-  steps.forEach(function (step, idx) {
-    if (step.kind === "web") {
-      var marker = document.createElement("button");
-      marker.type = "button";
-      marker.className = "web-marker";
-      var vOff = typeof step.video_offset === "number" ? step.video_offset : stepStart(step);
-      marker.textContent = "#" + (idx + 1) + " " + step.title + " (" + vOff.toFixed(2) + "s)";
-      marker.addEventListener("click", function () {
-        jumpToStep(idx);
-      });
-      webMarkers.appendChild(marker);
-      webMarkerEntries.push({ index: idx, el: marker });
-    }
   });
 
   function formatBody(text) {
@@ -1091,7 +1090,7 @@ kbd {
       var prior = [];
       for (var p = 0; p < idx; p += 1) {
         if (steps[p].kind === "cli" && steps[p].output) {
-          prior.push("# " + steps[p].title + "\\n" + steps[p].output);
+          prior.push(promptOf(steps[p]) + "\\n" + steps[p].output);
         }
       }
       if (prior.length) {
@@ -1103,7 +1102,8 @@ kbd {
       }
       var out = step.output || "";
       var visibleChars = progress >= 0.99 ? out.length : Math.floor(out.length * progress);
-      terminalOutput.textContent = out ? (visibleChars > 0 ? out.slice(0, visibleChars) : "") : "(no terminal output)";
+      terminalOutput.textContent = promptOf(step) + "\\n" + (out ? (visibleChars > 0 ? out.slice(0, visibleChars) : "") : "(no terminal output)");
+      terminalFrame.scrollTop = terminalFrame.scrollHeight;
       if (typeof step.exit_code === "number") {
         cliExitBadge.textContent = "exit " + step.exit_code;
         cliExitBadge.className = "badge " + (step.exit_code === 0 ? "badge-pass" : "badge-fail");
@@ -1115,9 +1115,15 @@ kbd {
     }
     else if (step.kind === "rest") {
       var statusCode = typeof step.status === "number" ? String(step.status) : "—";
-      restStatus.textContent = "HTTP " + statusCode;
+      restStatus.textContent = progress < 0.99 ? "sending" : "HTTP " + statusCode;
       restStatus.className = "badge " + (step.passed === false ? "badge-fail" : "badge-pass");
-      restRequestMeta.textContent = step.title + " · " + dur.toFixed(3) + "s";
+      restRequestLine.textContent = step.method ? step.method + " " + step.url : step.title;
+      restRequestBody.textContent = step.request_body ? formatBody(step.request_body) : "";
+      restRequestBody.hidden = !step.request_body;
+      restRequestMeta.textContent = dur.toFixed(3) + "s";
+      // The response appears only once the step has finished playing, as it would for a live client.
+      restResponseContent.hidden = progress < 0.99;
+      restResponseWait.hidden = !restResponseContent.hidden;
       var pct = Math.round(progress * 100);
       restProgress.style.width = pct + "%";
       restProgressLabel.textContent = pct < 100 ? "Sending request (" + pct + "%)..." : "Completed (100%)";
@@ -1146,14 +1152,6 @@ kbd {
       else {
         webOutput.hidden = true;
       }
-      webMarkerEntries.forEach(function (entry) {
-        if (entry.index === idx) {
-          entry.el.setAttribute("aria-current", "step");
-        }
-        else {
-          entry.el.removeAttribute("aria-current");
-        }
-      });
       if (videoEl) {
         var targetVideoTime = vOff + Math.max(0, t - start);
         if (state.playing) {

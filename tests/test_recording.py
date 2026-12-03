@@ -228,3 +228,46 @@ def test_cli_records_real_terminal_http_and_browser(tmp_path, monkeypatch):
     masked, visible = _video_pixels(video_path, result["steps"][-1]["video_offset"] - 0.2)
     assert min(masked[:3]) > 220, masked
     assert visible[0] < 30 and visible[1] > 220 and visible[2] < 30, visible
+
+
+def test_redaction_keeps_file_names_packages_and_route_paths():
+    text = (
+        "program:cbl/CBACT01C.cbl com/example/carddemo/Coactupc.java com.example.carddemo "
+        "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS analysis-report.md GET /api/projects/{project-id}/snapshots"
+    )
+    assert recording._redact_text(text, None) == text
+
+
+def test_redaction_hides_machine_paths_hosts_and_addresses():
+    import socket
+
+    host = socket.gethostname()
+    text = f"/home/demo/work /tmp/run-1/a.zip /mnt/data/x C:\\Users\\demo\\x.txt localhost:8080 10.1.2.3 {host}"
+    result = recording._redact_text(text, None)
+    assert result == " ".join(["[redacted]"] * 5) + ":8080 [redacted] [redacted]"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
+def test_cli_step_records_its_command(tmp_path):
+    source = scenario(tmp_path, {"cli": [sys.executable, "-c", "print('hi there')"]})
+    result = recording.record_scenario(source, tmp_path / "out.json")
+    assert result["steps"][0]["command"].endswith("-c 'print('\"'\"'hi there'\"'\"')'")
+
+
+def test_rest_step_records_its_method_and_url(monkeypatch, tmp_path):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    class Opener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 404, "Not Found", {}, BytesIO(b"{}"))
+
+    monkeypatch.setattr(recording, "build_opener", lambda *_: Opener())
+    source = scenario(
+        tmp_path,
+        {"rest": {"method": "POST", "url": "http://127.0.0.1:8765/api/projects/7", "json": {"name": "demo", "password": "x"}}},
+    )
+    step = recording.record_scenario(source, tmp_path / "out.json")["steps"][0]
+    assert step["method"] == "POST"
+    assert step["url"] == "http://[redacted]/api/projects/7"
+    assert json.loads(step["request_body"]) == {"name": "demo", "password": "[redacted]"}
