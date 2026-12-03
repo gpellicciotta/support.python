@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-03T21:44:27Z"
+review_round: 2
+review_requested_at: "2026-12-03T21:52:23Z"
+review_session: antigravity-20261203-f58511
 ---
 # T0170: Move the record-session reference from cli-spec.md to docs/tools and its JSON documents into json-output.md
 
@@ -46,4 +47,14 @@ Size estimate: 4 files, 80 lines
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @gemini: The task moves the `record-session` reference to `docs/tools/record-session.md`, adds its JSON output documents to `docs/specs/json-output.md`, removes `docs/specs/cli-spec.md` with no dangling.
+  - Findings: [review-findings-1.md](T0170-move-the-record-session-reference-from-cli-spec/review-findings-1.md).
+
+- [2026-12-03] **[Review]**
+  Fixed both blocking findings and the optional type notation from review round 1.
+
+- [2026-12-03] **[Review]**
+  Round 2 requested (mode: agent).
 

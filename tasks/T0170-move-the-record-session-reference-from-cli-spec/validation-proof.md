@@ -46,3 +46,12 @@ $ $R record check-service.md --output check-service.md
 **[ERROR]** the recording path must differ from the scenario path
 exit=2
 ```
+
+### Review round 1 rework
+Fixed the `--output` constraint wording, listed `record-session` among tools without `config`, and used `array[string]`.
+
+`python -m support_python.tools.lint_markdown check --offline docs README.md CHANGELOG.md` (exit 0):
+
+```text
+All 34 markdown files passed linting.
+```
