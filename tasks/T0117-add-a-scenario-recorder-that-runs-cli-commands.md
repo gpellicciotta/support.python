@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 492.3, input: 59763, output: 18893, cache_read: 2103808, cache_write: 0}
+  worker: {turns: 2, duration_s: 704.1, input: 79524, output: 26363, cache_read: 3129856, cache_write: 0}
   review: {turns: 1, duration_s: 61.7, input: 34872, output: 1751, cache_read: 266752, cache_write: 0}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-03T09:15:49Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-03T09:58:30Z"
 review_session: codex-20261203-93ada9
 work_duration: 2599.7
 ---
@@ -51,4 +50,7 @@ Add `support_python.recording` and a `record-session` tool. A scenario is a Mark
 
 - [2026-12-03] **[Verify]**
   Reproduced both review defects, repaired literal and path redaction, and verified masked Chromium footage by decoding a WebM frame. Recorded 1,301 fast tests, build, lint, and TF028 validation evidence.
+
+- [2026-12-03] **[Review]**
+  Round 2 requested (mode: agent).
 
