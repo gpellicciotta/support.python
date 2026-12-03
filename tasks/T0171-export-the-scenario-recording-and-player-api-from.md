@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-03T22:00:58Z"
+review_round: 2
+review_requested_at: "2026-12-03T22:09:12Z"
+review_session: antigravity-20261203-cda83b
 ---
 # T0171: Export the scenario recording and player API from the package root and document it in a library tutorial
 
@@ -39,4 +40,14 @@ Add a library tutorial for recording scenarios and rendering players from Python
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @gemini: The implementation meets the functional, testing, and documentation goals of T0171: `recording.py` and `player.py` expose exact `__all__` lists, `support_python` re-exports.
+  - Findings: [review-findings-1.md](T0171-export-the-scenario-recording-and-player-api-from/review-findings-1.md).
+
+- [2026-12-03] **[Review]**
+  Fixed review round 1: bumped to 3.5.0-pre for the new API and corrected the validate_options tutorial text.
+
+- [2026-12-03] **[Review]**
+  Round 2 requested (mode: agent).
 

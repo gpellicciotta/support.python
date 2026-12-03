@@ -66,3 +66,27 @@ All 35 markdown files passed linting.
 ```text
 Validated 3 steps. No actions ran.
 ```
+
+### Review round 1 rework
+Bumped to `3.5.0-pre` in `pyproject.toml` and `CHANGELOG.md` for the new public API.
+Split the tutorial's `validate_options` sentence and named its `FileNotFoundError` and `IsADirectoryError` cases.
+
+`python scripts/devops.py check` (exit 0):
+
+```text
+All checks passed!
+[... 2 lines omitted ...]
+183 files already formatted
+[... 25 lines omitted ...]
+1319 passed, 10 skipped, 181 subtests passed in 15.81s
+[... 16 lines omitted ...]
+======================= 198 passed, 3 skipped in 54.78s =======================
+[... 346 lines omitted ...]
+Successfully built support_python-3.5.0rc0.tar.gz and support_python-3.5.0rc0-py3-none-any.whl
+```
+
+`python -m support_python.tools.lint_markdown check --offline docs README.md CHANGELOG.md` (exit 0):
+
+```text
+All 35 markdown files passed linting.
+```

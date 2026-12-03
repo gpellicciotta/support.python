@@ -20,6 +20,7 @@
 - docs/index.md
 - docs/tutorials/scenario-recording.md
 - CHANGELOG.md
+- pyproject.toml
 - docs/tools/record-session.md
 
 ### Tests
