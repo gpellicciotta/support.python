@@ -4,7 +4,7 @@ An overview of all tasks and their planning.
 ---
 
 ## Next Milestone
-*(Currently no tasks)*
+- [ ] T0119 Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
 
 ---
 
