@@ -14,7 +14,7 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v4.0.0-pre
+## v4.0.0 [released: 2026-12-05]
 - CLI: Made `record-session` redact JSON bodies structurally, so redacted secrets stay quoted strings and bodies stay valid JSON.
 - CLI: **[breaking]** Made `agent-files list --format json` omit unknown `executable`, `version`, and `skills-dir` values instead of placeholders.
 - CLI: **[breaking]** Made `processes list --format json` write `start-time` in UTC instead of a zoneless local `started`.
