@@ -4,16 +4,18 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-05T14:17:08Z"
-ended_at: —
+ended_at: "2026-12-05T14:23:29Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-05T14:22:48Z"
-review_session: codex-20261205-30cf0b
+review_session: codex-20261205-fbe783
+reviewed_by: "@codex"
+completion-commit: aae01f1607ca9c62ff7bc5ce8c8bf9a127a2931b
 ---
 # T0179: Omit missing executable, version, and skills-dir values from agent-files list JSON instead of placeholder strings
 
@@ -29,7 +31,7 @@ See [technical-spec.md](T0179-omit-missing-executable-version-and-skills-dir-val
 - [x] **[Implement]** Omit the missing values in `collect_tools_info` and keep the placeholders in `print_tools`.
 - [x] **[Verify]**    Run the affected tests and the installed entry point scenario.
 - [x] **[Doc]**       Update the JSON output spec, the migration guide, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-05] **[Doc]**
@@ -71,4 +73,11 @@ See [technical-spec.md](T0179-omit-missing-executable-version-and-skills-dir-val
 
 - [2026-12-05] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-05] **[Review]**
+  Round 2 approved by @codex: The nonzero exit regression is fixed and covered by a test with nonempty error output.
+  - Findings: [review-findings-2.md](T0179-omit-missing-executable-version-and-skills-dir-values/review-findings-2.md).
+
+- [2026-12-05] **[Complete]**
+  Task completed successfully.
 

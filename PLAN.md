@@ -4,6 +4,7 @@ An overview of all tasks and their planning.
 ---
 
 ## Next Milestone
+- [x] T0179 Omit missing executable, version, and skills-dir values from agent-files list JSON instead of placeholder strings.
 - [x] T0178 Indent every --format json document by two spaces, including lint-markdown, processes kill, and config output.
 - [x] T0177 Reformat the JSON examples in json-output.md and scenario-recording.md as the documentation guidelines require.
 - [x] T0176 Write recording format version 2 with kebab-case keys and UTC Z times, documenting every field, and play both versions.
