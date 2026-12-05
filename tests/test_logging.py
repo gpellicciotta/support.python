@@ -344,8 +344,12 @@ class CliLoggerJsonOutputTests(unittest.TestCase):
                 logger = CliLogger()
                 logger.json_output = json_output
                 out, err = self._capture(logger, lambda lg: lg.emit_json({"b": [1, 2], "a": "x"}))
-                self.assertEqual(out, '{"b": [1, 2], "a": "x"}\n')
+                self.assertEqual(out, '{\n  "b": [\n    1,\n    2\n  ],\n  "a": "x"\n}\n')
                 self.assertEqual(err, "")
+
+    def test_emit_json_writes_one_compact_line_without_indent(self) -> None:
+        out, _ = self._capture(CliLogger(), lambda lg: lg.emit_json({"b": [1, 2], "a": "x"}, indent=None))
+        self.assertEqual(out, '{"b": [1, 2], "a": "x"}\n')
 
     def test_emit_json_honors_indent(self) -> None:
         out, _ = self._capture(CliLogger(), lambda lg: lg.emit_json([{"name": "x"}], indent=2))

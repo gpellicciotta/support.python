@@ -45,9 +45,10 @@ harness.add_action("sync", "synchronize local state", handler=lambda args, logge
 
 
 # '--format json' reserves stdout for the JSON document; log messages move to stderr
+# emit_json indents by two spaces; pass indent=None for one compact line
 def report(args, logger) -> int:
     logger.info("collecting")
-    logger.emit_json({"ok": True}, indent=2)
+    logger.emit_json({"ok": True})
     return 0
 
 

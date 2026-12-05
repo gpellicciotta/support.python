@@ -556,8 +556,17 @@ class TestEndToEnd(unittest.TestCase):
         res_json = self._run_script("check", "--offline", "--format", "json", "docs")
         self.assertEqual(res_json.returncode, 0, res_json.stderr)
         payload = json.loads(res_json.stdout)
+        self.assertEqual(res_json.stdout, json.dumps(payload, indent=2) + "\n")
         self.assertGreaterEqual(payload["files-checked"], 1)
         self.assertEqual(payload["issues"], [])
+
+        res_rules = self._run_script("rules", "--format", "json")
+        self.assertEqual(res_rules.returncode, 0, res_rules.stderr)
+        self.assertEqual(res_rules.stdout, json.dumps(json.loads(res_rules.stdout), indent=2) + "\n")
+
+        res_config = self._run_script("config", "names", "--format", "json")
+        self.assertEqual(res_config.returncode, 0, res_config.stderr)
+        self.assertEqual(res_config.stdout, json.dumps(json.loads(res_config.stdout), indent=2) + "\n")
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_root = Path(tmp_dir)

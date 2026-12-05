@@ -14,7 +14,7 @@ Sources are the tool modules in [tools/](../../src/support_python/tools/) and [c
 - Examples mark optional fields with `// optional`; JSON output itself carries no comments.
 - The exit code follows the text mode: `0` for success, `1` for findings or failures, `2` for invalid arguments.
 - A run that fails before it has results, such as invalid arguments, prints no document.
-- Indentation is not part of the contract; parse the output.
+- Documents are indented by two spaces; parse the output rather than comparing its text.
 
 ## `processes`
 ### `list`

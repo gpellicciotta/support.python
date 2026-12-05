@@ -28,6 +28,8 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 - Datetimes become UTC `YYYY-MM-DDTHH:MM:SSZ` strings at second precision; naive values count as local time.
 - Dates become `YYYY-MM-DD`; objects with `to_wire` keep their own keys.
 
+`CliLogger.emit_json` indents by two spaces by default; pass `indent=None` for the old compact line.
+
 `LintIssue.to_dict` returns `rule-id` and `rule-name` instead of `rule_id` and `rule_name`.
 
 `ProcessInfo.to_wire` returns the `processes list` JSON form; the `started` attribute is unchanged.

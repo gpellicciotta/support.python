@@ -419,8 +419,10 @@ class CliLogger:
         """
         self._log(message, None, None, None, to_stdout=True, to_stderr=False, to_file=True)
 
-    def emit_json(self, payload: Any, *, indent: Optional[int] = None) -> None:
-        """Emit ``payload`` as one JSON document plus a newline on stdout, also in JSON output mode."""
+    def emit_json(self, payload: Any, *, indent: Optional[int] = 2) -> None:
+        """Emit ``payload`` as one JSON document plus a newline on stdout, also in JSON output mode.
+
+        Indents by two spaces by default; pass ``indent=None`` for one compact line."""
         self.emit(json.dumps(payload, indent=indent))
 
     def write(self, text: str) -> None:
