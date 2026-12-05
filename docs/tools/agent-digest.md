@@ -113,14 +113,24 @@ skill:
 ```json
 {
   "ok": true,
-  "dry_run": false,
-  "digest": {"path": "guidelines/agent-digest.md", "status": "updated", "bytes": 1234, "max_bytes": 20480},
+  "dry-run": false,
+  "digest": {
+    "path": "guidelines/agent-digest.md",
+    "status": "updated",
+    "bytes": 1234,
+    "max-bytes": 20480
+  },
   "skills": [
     {
       "name": "python-guidelines",
       "path": "skills/python-guidelines/SKILL.md",
       "status": "unchanged",
-      "files": [{"path": "skills/python-guidelines/references/recipes.md", "status": "created"}]
+      "files": [
+        {
+          "path": "skills/python-guidelines/references/recipes.md",
+          "status": "created"
+        }
+      ]
     }
   ],
   "issues": []
@@ -128,7 +138,7 @@ skill:
 ```
 
 - `digest.status`, `skills[].status`, and `skills[].files[].status` take `created`, `updated`, or `unchanged`.
-- With `--dry-run`, `dry_run` is `true` and the statuses say what a real run would do; nothing is written.
+- With `--dry-run`, `dry-run` is `true` and the statuses say what a real run would do; nothing is written.
 - `ok` is `true` exactly when the exit code is `0`.
 - `issues[].check` is `frontmatter`, `missing-reference`, or `digest-size`; `digest` is `null` when no digest was built.
 - An oversized digest is still written, so `digest.status` is set alongside the `digest-size` issue.
@@ -141,16 +151,32 @@ skill:
 ```json
 {
   "ok": false,
-  "digest": {"path": "guidelines/agent-digest.md", "status": "stale", "bytes": 1234, "max_bytes": 20480},
+  "digest": {
+    "path": "guidelines/agent-digest.md",
+    "status": "stale",
+    "bytes": 1234,
+    "max-bytes": 20480
+  },
   "skills": [
     {
       "name": "python-guidelines",
       "path": "skills/python-guidelines/SKILL.md",
       "status": "up-to-date",
-      "files": [{"path": "skills/python-guidelines/references/recipes.md", "status": "up-to-date"}]
+      "files": [
+        {
+          "path": "skills/python-guidelines/references/recipes.md",
+          "status": "up-to-date"
+        }
+      ]
     }
   ],
-  "issues": [{"check": "stale-digest", "path": "guidelines/agent-digest.md", "message": "guidelines/agent-digest.md is out of date"}]
+  "issues": [
+    {
+      "check": "stale-digest",
+      "path": "guidelines/agent-digest.md",
+      "message": "guidelines/agent-digest.md is out of date"
+    }
+  ]
 }
 ```
 

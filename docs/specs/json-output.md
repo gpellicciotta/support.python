@@ -98,13 +98,13 @@ One object; `generate --dry-run` reports the same statuses and writes nothing.
 | Field     | Type          | Meaning                                                |
 | :-------- | :------------ | :----------------------------------------------------- |
 | `ok`      | boolean       | `true` when the digest was generated within its budget |
-| `dry_run` | boolean       | The run wrote nothing                                  |
+| `dry-run` | boolean       | The run wrote nothing                                  |
 | `digest`  | object, null  | Digest file; `null` when generation stopped early      |
 | `skills`  | array[object] | One entry per derived skill                            |
 | `issues`  | array[object] | Problems found; empty when `ok` is `true`              |
 
 ### `check`
-One object with the same `ok`, `digest`, `skills`, and `issues` fields, and no `dry_run`.
+One object with the same `ok`, `digest`, `skills`, and `issues` fields, and no `dry-run`.
 `digest` and `skills` are `null` and `[]` when front-matter fails to parse.
 The exit code is `1` when `ok` is `false`.
 
@@ -116,7 +116,7 @@ The exit code is `1` when `ok` is `false`.
 | `path`      | string  | Digest file path                     |
 | `status`    | string  | File status                          |
 | `bytes`     | integer | Size of the expected digest in bytes |
-| `max_bytes` | integer | Size budget                          |
+| `max-bytes` | integer | Size budget                          |
 
 `skills` entry:
 
@@ -149,10 +149,20 @@ The exit code is `1` when `ok` is `false`.
 ```json
 {
   "ok": true,
-  "dry_run": false,
-  "digest": {"path": "agent-digest.md", "status": "updated", "bytes": 9120, "max_bytes": 12288},
+  "dry-run": false,
+  "digest": {
+    "path": "agent-digest.md",
+    "status": "updated",
+    "bytes": 9120,
+    "max-bytes": 12288
+  },
   "skills": [
-    {"name": "python-guidelines", "path": "agent-skills/python-guidelines/SKILL.md", "status": "created", "files": []}
+    {
+      "name": "python-guidelines",
+      "path": "agent-skills/python-guidelines/SKILL.md",
+      "status": "created",
+      "files": []
+    }
   ],
   "issues": []
 }

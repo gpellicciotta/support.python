@@ -16,6 +16,7 @@ A summarized overview of all changes, per version of this project.
 
 ## v4.0.0-pre
 - CLI: **[breaking]** Made `processes list --format json` write `start-time` in UTC instead of a zoneless local `started`.
+- CLI: **[breaking]** Renamed the `agent-digest` JSON keys `dry_run` and `max_bytes` to `dry-run` and `max-bytes`.
 - CLI: **[breaking]** Renamed `lint-markdown` JSON keys and rule scope values to kebab-case, such as `rule-id` and `code-fence`.
 - Library: **[breaking]** Made `json_serial` write dataclass fields as kebab-case keys and datetimes as UTC `Z` strings.
 - Library: Exported the scenario recording and offline player functions from `support_python`, with a [scenario recording tutorial](docs/tutorials/scenario-recording.md).

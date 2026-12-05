@@ -67,6 +67,16 @@ def run_action(action, *args, **kwargs) -> tuple[int, str, str]:
     return code, out.getvalue(), err.getvalue()
 
 
+def json_keys_with_underscores(value: object) -> list[str]:
+    """Return every object key in a parsed JSON document that contains an underscore."""
+    if isinstance(value, dict):
+        found = [key for key in value if "_" in key]
+        return found + [key for item in value.values() for key in json_keys_with_underscores(item)]
+    if isinstance(value, list):
+        return [key for item in value for key in json_keys_with_underscores(item)]
+    return []
+
+
 def make_sources(root: Path) -> tuple[Path, Path, Path]:
     """Create a minimal guidelines directory with one core guideline and one skill guideline."""
     src_dir = root / "guidelines"
@@ -747,9 +757,22 @@ class TestGenerateAgentDigestEndToEnd(unittest.TestCase):
         doc = json.loads(result.stdout)
         self.assertTrue(doc["ok"])
         self.assertEqual(doc["digest"]["path"], "guidelines/agent-digest.md")
+        self.assertIn("max-bytes", doc["digest"])
+        self.assertEqual(json_keys_with_underscores(doc), [])
         self.assertTrue(doc["skills"])
         self.assertIn("Starting agent-digest v", result.stderr)
         self.assertRegex(result.stderr, r"Finished agent-digest check in \d+\.\ds with status: succeeded")
+
+    def test_installed_generate_dry_run_json_uses_kebab_case_keys(self) -> None:
+        result = self.run_script(
+            "generate", "guidelines", "--digest", "dry-out.md", "--skills-dir", "dry-skills", "--dry-run", "--format", "json"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        doc = json.loads(result.stdout)
+        self.assertTrue(doc["dry-run"])
+        self.assertEqual(doc["digest"]["max-bytes"], generate_agent_digest.MAX_DIGEST_BYTES)
+        self.assertEqual(json_keys_with_underscores(doc), [])
+        self.assertFalse((self.repo_root / "dry-out.md").exists())
 
     def test_installed_generate_dry_run_writes_nothing(self) -> None:
         result = self.run_script("generate", "guidelines", "--digest", "dry-out.md", "--skills-dir", "dry-skills", "--dry-run")
@@ -855,7 +878,7 @@ class TestCheckJsonFormat(unittest.TestCase):
                         "path": "guidelines/agent-digest.md",
                         "status": "up-to-date",
                         "bytes": len(digest_path.read_bytes()),
-                        "max_bytes": generate_agent_digest.MAX_DIGEST_BYTES,
+                        "max-bytes": generate_agent_digest.MAX_DIGEST_BYTES,
                     },
                     "skills": [
                         {
@@ -1138,7 +1161,8 @@ class GenerateJsonFormatTests(unittest.TestCase):
             self.assertEqual(code, 0, err)
             doc = json.loads(out)
             self.assertTrue(doc["ok"])
-            self.assertFalse(doc["dry_run"])
+            self.assertFalse(doc["dry-run"])
+            self.assertEqual(json_keys_with_underscores(doc), [])
             self.assertEqual(doc["digest"]["status"], "created")
             self.assertEqual(doc["digest"]["path"], display_rel(root, digest_path))
             self.assertGreater(doc["digest"]["bytes"], 0)
@@ -1171,7 +1195,8 @@ class GenerateJsonFormatTests(unittest.TestCase):
             code, out, err = run_main(self._argv(src_dir, digest_path, skills_dir, "--dry-run"))
             self.assertEqual(code, 0, err)
             doc = json.loads(out)
-            self.assertTrue(doc["dry_run"])
+            self.assertTrue(doc["dry-run"])
+            self.assertEqual(doc["digest"]["max-bytes"], generate_agent_digest.MAX_DIGEST_BYTES)
             self.assertEqual(doc["digest"]["status"], "created")
             self.assertEqual({s["status"] for s in doc["skills"]}, {"created"})
             self.assertFalse(digest_path.exists())

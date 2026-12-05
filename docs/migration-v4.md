@@ -15,6 +15,8 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 | `lint-markdown` | `check` and `fix`    | `files_checked`, `dry_run`           | `files-checked`, `dry-run`                        |
 | `lint-markdown` | Issue objects        | `rule_id`, `rule_name`               | `rule-id`, `rule-name`                            |
 | `lint-markdown` | `rules`              | `scope` values such as `code_fence`  | `code-fence`; plugins keep `code_fence` in Python |
+| `agent-digest`  | `generate`           | `dry_run`                            | `dry-run`                                         |
+| `agent-digest`  | `generate`, `check`  | `digest.max_bytes`                   | `digest.max-bytes`                                |
 
 ---
 

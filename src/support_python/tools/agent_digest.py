@@ -887,7 +887,7 @@ def action_generate(
 
     def emit(ok: bool, digest_info: Dict[str, Any] | None) -> None:
         if is_json:
-            doc = {"ok": ok, "dry_run": dry_run, "digest": digest_info, "skills": skill_results, "issues": issues}
+            doc = {"ok": ok, "dry-run": dry_run, "digest": digest_info, "skills": skill_results, "issues": issues}
             logger.emit_json(doc, indent=2)
 
     try:
@@ -965,7 +965,7 @@ def action_generate(
         digest_out.parent.mkdir(parents=True, exist_ok=True)
         _write_lf(digest_out, digest_text)
         logger.info(f"Generated {display_path(digest_out, repo_root)} ({digest_detail}).")
-    digest_info = {"path": display_path(digest_out, repo_root), "status": digest_status, "bytes": byte_count, "max_bytes": limit}
+    digest_info = {"path": display_path(digest_out, repo_root), "status": digest_status, "bytes": byte_count, "max-bytes": limit}
     if not is_valid:
         message = f"Digest size ({byte_count} bytes) exceeds the hard budget limit ({limit} bytes)."
         logger.error(message)
@@ -1295,7 +1295,7 @@ def action_check(
             "path": display_path(digest_out, repo_root),
             "status": digest_status,
             "bytes": byte_count,
-            "max_bytes": limit,
+            "max-bytes": limit,
         }
         logger.emit_json({"ok": not has_error, "digest": digest_info, "skills": skill_statuses, "issues": issues}, indent=2)
     return 1 if has_error else 0
