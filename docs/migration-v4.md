@@ -18,6 +18,7 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 | `agent-digest`   | `generate`           | `dry_run`                            | `dry-run`                                         |
 | `agent-digest`   | `generate`, `check`  | `digest.max_bytes`                   | `digest.max-bytes`                                |
 | `agent-files`    | `list`               | `instructions_file`, `skills_dir`    | `instructions-file`, `skills-dir`                 |
+| `agent-files`    | `list`               | `not found`, `unknown`, `n/a` values | `executable`, `version`, `skills-dir` omitted     |
 | `record-session` | `record`             | Recording version `1`                | Recording version `2`; see [Files](#files)        |
 
 ---

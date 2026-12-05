@@ -79,15 +79,15 @@ The array is empty when the protected process hierarchy cannot be inspected; the
 ### `list`
 An array with one entry per configured tool.
 
-| Field               | Type    | Meaning                                              |
-| :------------------ | :------ | :--------------------------------------------------- |
-| `tool`              | string  | Tool name                                            |
-| `command`           | string  | Executable name                                      |
-| `available`         | boolean | The executable was found                             |
-| `executable`        | string  | Resolved path, or `not found`                        |
-| `version`           | string  | First line of `--version`, `unknown`, or `not found` |
-| `instructions-file` | string  | Global instructions file                             |
-| `skills-dir`        | string  | Skills directory, or `n/a` when the tool has none    |
+| Field               | Type    | Meaning                                                                            |
+| :------------------ | :------ | :--------------------------------------------------------------------------------- |
+| `tool`              | string  | Tool name                                                                          |
+| `command`           | string  | Executable name                                                                    |
+| `available`         | boolean | The executable was found                                                           |
+| `executable`        | string  | Resolved path; omitted when the tool is unavailable                                |
+| `version`           | string  | First line of `--version`; omitted when it prints nothing, exits nonzero, or fails |
+| `instructions-file` | string  | Global instructions file                                                           |
+| `skills-dir`        | string  | Skills directory; omitted when the tool has none                                   |
 
 ```jsonc
 [
@@ -95,10 +95,17 @@ An array with one entry per configured tool.
     "tool": "claude-code",
     "command": "claude",
     "available": true,
-    "executable": "/usr/local/bin/claude",
-    "version": "2.1.0 (Claude Code)",
+    "executable": "/usr/local/bin/claude", // optional
+    "version": "2.1.0 (Claude Code)", // optional
     "instructions-file": "/home/dev/.claude/CLAUDE.md",
-    "skills-dir": "/home/dev/.claude/skills"
+    "skills-dir": "/home/dev/.claude/skills" // optional
+  },
+  {
+    "tool": "codex-cli",
+    "command": "codex",
+    "available": false,
+    "instructions-file": "/home/dev/.codex/AGENTS.md",
+    "skills-dir": "/home/dev/.agents/skills"
   }
 ]
 ```

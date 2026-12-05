@@ -15,6 +15,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v4.0.0-pre
+- CLI: **[breaking]** Made `agent-files list --format json` omit unknown `executable`, `version`, and `skills-dir` values instead of placeholders.
 - CLI: **[breaking]** Made `processes list --format json` write `start-time` in UTC instead of a zoneless local `started`.
 - CLI: **[breaking]** Made `record-session` write recording version 2 with kebab-case keys, UTC `Z` start times, and `exit-code` expectations.
 - CLI: Made the `record-session` player render version 1 and version 2 recordings.

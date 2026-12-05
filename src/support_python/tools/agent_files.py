@@ -278,29 +278,27 @@ def apply_guarded_block(current_content: str, guarded_block: str) -> str:
 
 
 def collect_tools_info() -> list[dict[str, str | bool]]:
-    """Return structured metadata for each configured tool."""
+    """Return structured metadata for each configured tool, omitting values that cannot be determined."""
     entries: list[dict[str, str | bool]] = []
     for tool in TOOLS:
         executable = resolve_command(tool)
-        if executable is None:
-            executable, version = "not found", "not found"
-        else:
+        version = None
+        if executable is not None:
             try:
                 res = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=10)
-                version = (res.stdout.strip() or res.stderr.strip() or "unknown").splitlines()[0]
+                output = (res.stdout.strip() or res.stderr.strip()) if res.returncode == 0 else ""
+                version = output.splitlines()[0] if output else None
             except (OSError, subprocess.TimeoutExpired):
-                version = "unknown"
-        entries.append(
-            {
-                "tool": tool.name,
-                "command": tool.command,
-                "available": executable != "not found",
-                "executable": executable,
-                "version": version,
-                "instructions-file": str(tool.target_file),
-                "skills-dir": str(tool.skills_dir) if tool.skills_dir else "n/a",
-            }
-        )
+                version = None
+        entry: dict[str, str | bool] = {"tool": tool.name, "command": tool.command, "available": executable is not None}
+        if executable is not None:
+            entry["executable"] = executable
+        if version is not None:
+            entry["version"] = version
+        entry["instructions-file"] = str(tool.target_file)
+        if tool.skills_dir:
+            entry["skills-dir"] = str(tool.skills_dir)
+        entries.append(entry)
     return entries
 
 
@@ -311,10 +309,10 @@ def print_tools(logger: CliLogger | None = None) -> None:
             str(i["tool"]),
             str(i["command"]),
             "available" if i["available"] else "unavailable",
-            str(i["executable"]),
-            str(i["version"]),
+            str(i.get("executable", "not found")),
+            str(i.get("version", "unknown" if i["available"] else "not found")),
             str(i["instructions-file"]),
-            str(i["skills-dir"]),
+            str(i.get("skills-dir", "n/a")),
         )
         for i in collect_tools_info()
     ]

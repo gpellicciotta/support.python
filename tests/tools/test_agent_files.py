@@ -1625,12 +1625,86 @@ class SupportPythonAgentFilesCliTests(unittest.TestCase):
                     "tool": "fake-tool",
                     "command": "nonexistent-fake-cmd-xyz",
                     "available": False,
-                    "executable": "not found",
-                    "version": "not found",
                     "instructions-file": str(fake_target),
                     "skills-dir": str(fake_skills),
                 },
             )
+
+    def test_list_json_omits_skills_dir_when_tool_has_none(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fake_target = Path(tmp_dir).resolve() / "FAKE_AGENTS.md"
+            fake_tool = sync_mod.Tool("fake-tool", "nonexistent-fake-cmd-xyz", fake_target, lambda p, t, to: [])
+            with mock.patch.object(sync_mod, "TOOLS", [fake_tool]):
+                code, out, err = _run_main(["list", "--format", "json"])
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(
+                json.loads(out),
+                [
+                    {
+                        "tool": "fake-tool",
+                        "command": "nonexistent-fake-cmd-xyz",
+                        "available": False,
+                        "instructions-file": str(fake_target),
+                    }
+                ],
+            )
+
+    def test_list_json_omits_version_when_version_output_is_empty_or_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fake_target = Path(tmp_dir).resolve() / "FAKE_AGENTS.md"
+            fake_exe = str(Path(tmp_dir).resolve() / "fake-tool.exe")
+            fake_tool = sync_mod.Tool("fake-tool", "fake-tool", fake_target, lambda p, t, to: [])
+            empty = subprocess.CompletedProcess([fake_exe, "--version"], 0, stdout="", stderr="")
+            failed = subprocess.CompletedProcess([fake_exe, "--version"], 2, stdout="", stderr="error: unknown option")
+            outcomes = {
+                "empty output": mock.patch.object(sync_mod.subprocess, "run", return_value=empty),
+                "nonzero exit": mock.patch.object(sync_mod.subprocess, "run", return_value=failed),
+                "OSError": mock.patch.object(sync_mod.subprocess, "run", side_effect=OSError("boom")),
+                "timeout": mock.patch.object(sync_mod.subprocess, "run", side_effect=subprocess.TimeoutExpired([fake_exe], 10)),
+            }
+            for name, run_patch in outcomes.items():
+                with (
+                    self.subTest(name),
+                    mock.patch.object(sync_mod, "TOOLS", [fake_tool]),
+                    mock.patch.object(sync_mod, "resolve_command", return_value=fake_exe),
+                    run_patch,
+                ):
+                    code, out, err = _run_main(["list", "--format", "json"])
+                    self.assertEqual((code, err), (0, ""))
+                    self.assertEqual(
+                        json.loads(out),
+                        [
+                            {
+                                "tool": "fake-tool",
+                                "command": "fake-tool",
+                                "available": True,
+                                "executable": fake_exe,
+                                "instructions-file": str(fake_target),
+                            }
+                        ],
+                    )
+
+    def test_list_text_table_keeps_placeholders_for_missing_values(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir).resolve()
+            fake_exe = str(root / "found-tool.exe")
+            missing = sync_mod.Tool("missing-tool", "nonexistent-fake-cmd-xyz", root / "A.md", lambda p, t, to: [])
+            found = sync_mod.Tool("found-tool", "found-tool", root / "B.md", lambda p, t, to: [])
+            empty = subprocess.CompletedProcess([fake_exe, "--version"], 0, stdout="", stderr="")
+            with (
+                mock.patch.object(sync_mod, "TOOLS", [missing, found]),
+                mock.patch.object(sync_mod, "resolve_command", side_effect=lambda tool: fake_exe if tool is found else None),
+                mock.patch.object(sync_mod.subprocess, "run", return_value=empty),
+            ):
+                code, out, err = _run_main(["list"])
+            self.assertEqual(code, 0, err)
+            rows = {
+                line.split()[0]: line.split() for line in out.splitlines() if line.split()[:1] in (["missing-tool"], ["found-tool"])
+            }
+            self.assertEqual(rows["missing-tool"][2:5], ["unavailable", "not", "found"])
+            self.assertIn("n/a", rows["missing-tool"])
+            self.assertEqual(rows["found-tool"][2:5], ["available", fake_exe, "unknown"])
+            self.assertEqual(rows["found-tool"][-1], "n/a")
 
     def test_check_json_output_parses_and_reports_pending_and_up_to_date(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -2069,14 +2143,23 @@ class ToolRegistryAndAddedToolTests(unittest.TestCase):
                 encoding="utf-8",
             )
             target_file, target_skills = root / "targets" / "CLAUDE.md", root / "targets" / "skills"
-            tool_cfg = {
-                "name": "claude-code",
-                "command": "claude",
-                "target-file": str(target_file),
-                "skills-dir": str(target_skills),
-                "native-skill-discovery": True,
-            }
-            (root / ".agent-files.json").write_text(json.dumps({"replace-tools": True, "tools": [tool_cfg]}), encoding="utf-8")
+            plain_target = root / "targets" / "PLAIN.md"
+            tool_cfgs = [
+                {
+                    "name": "claude-code",
+                    "command": "claude",
+                    "target-file": str(target_file),
+                    "skills-dir": str(target_skills),
+                    "native-skill-discovery": True,
+                },
+                {
+                    "name": "plain-tool",
+                    "command": "nonexistent-plain-cmd-xyz",
+                    "target-file": str(plain_target),
+                    "skills-dir": None,
+                },
+            ]
+            (root / ".agent-files.json").write_text(json.dumps({"replace-tools": True, "tools": tool_cfgs}), encoding="utf-8")
             env = {**os.environ, "PYTHONPATH": str(SRC_DIR)}
             exe = shutil.which("agent-files", path=str(Path(sys.executable).parent))
             cmd = [exe] if exe else [sys.executable, str(_MODULE_PATH)]
@@ -2110,12 +2193,18 @@ class ToolRegistryAndAddedToolTests(unittest.TestCase):
                 [*cmd, "list", "--format", "json"], cwd=root, env=env, capture_output=True, text=True, timeout=30
             )
             self.assertEqual(res_list.returncode, 0, res_list.stderr)
-            (entry,) = json.loads(res_list.stdout)
-            self.assertEqual(
-                sorted(entry),
-                ["available", "command", "executable", "instructions-file", "skills-dir", "tool", "version"],
-            )
+            entry, plain_entry = json.loads(res_list.stdout)
+            self.assertTrue({"available", "command", "instructions-file", "skills-dir", "tool"} <= set(entry))
             self.assertEqual((entry["instructions-file"], entry["skills-dir"]), (str(target_file), str(target_skills)))
+            self.assertEqual(
+                plain_entry,
+                {
+                    "tool": "plain-tool",
+                    "command": "nonexistent-plain-cmd-xyz",
+                    "available": False,
+                    "instructions-file": str(plain_target),
+                },
+            )
             res_clean = subprocess.run([*cmd, "check"], cwd=root, env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(res_clean.returncode, 0, res_clean.stderr)
             target_file.write_text("Edited target file causing drift.\n", encoding="utf-8")
