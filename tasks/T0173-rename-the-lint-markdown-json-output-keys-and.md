@@ -4,15 +4,18 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-05T11:06:10Z"
-ended_at: —
+ended_at: "2026-12-05T11:10:34Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-05T11:08:51Z"
+reviewed_by: "@codex"
+review_session: codex-20261205-506974
+completion-commit: a3bd11dbe0459574141ece11a8ac79130781b304
 ---
 # T0173: Rename the lint-markdown JSON output keys and rule scope values to kebab-case
 
@@ -28,7 +31,7 @@ Record the renames in `docs/migration-v4.md` and the JSON output spec.
 - [x] **[Implement]** Rename the keys in `LintIssue.to_dict` and the `lint-markdown` payloads, and convert scope values.
 - [x] **[Verify]**    Run the affected tests and the integration scenario.
 - [x] **[Doc]**       Update the JSON output spec, the tool reference, the migration guide, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-05] **[Doc]**
@@ -45,4 +48,16 @@ Record the renames in `docs/migration-v4.md` and the JSON output spec.
 
 - [2026-12-05] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-05] **[Review]**
+  Round 1 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-1.md](T0173-rename-the-lint-markdown-json-output-keys-and/review-findings-1.md).
+
+- [2026-12-05] **[Verify]**
+  Corrected the outcome count after review: the change touched eight files and 120 lines.
+  - Files touched: 8.
+  - Lines touched: 120.
+
+- [2026-12-05] **[Complete]**
+  Task completed successfully.
 
