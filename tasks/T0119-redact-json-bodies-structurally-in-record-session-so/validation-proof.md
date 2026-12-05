@@ -3,7 +3,7 @@
 ### Summary
 - `record-session` redacts an output, request body, or header value holding a JSON object or array structurally.
 - Secret-key strings, objects, and arrays become `"[redacted]"`; numbers, booleans, and nulls stay; other strings get the text rules.
-- The redacted document keeps its layout, line endings, surrounding whitespace, and non-ASCII text, and stays valid JSON.
+- The redacted document keeps its layout, CRLF, LF, or CR line endings, surrounding whitespace, and non-ASCII text, and stays valid JSON.
 - Other text keeps the text rules.
 - The installed `record-session record` test now serves a body with secrets and checks the recorded JSON.
 - The scenario recording spec and CHANGELOG describe the change.
@@ -28,6 +28,17 @@ FAILED tests/test_recording.py::test_record_session_records_and_renders_a_versio
 6 failed, 10 passed, 6 skipped in 3.26s
 ```
 
+### Round 1 rework red phase
+`python -m pytest tests/test_recording.py -k layout -q -p no:cacheprovider --color=no` with the CR-only assertion and before the line ending fix (exit 1); distinct error, failure, and summary lines:
+
+```text
+[... 15 lines omitted ...]
+E       assert '{"token": "[redacted]"}\r' == '{\r  "token"...dacted]"\r}\r'
+[... 10 lines omitted ...]
+FAILED tests/test_recording.py::test_json_body_redaction_keeps_layout_line_endings_and_text
+1 failed in 2.15s
+```
+
 ### Green phase
 `python scripts/devops.py check` (exit 0): lint, format, fast suite, slow suite, and build.
 
@@ -36,9 +47,9 @@ All checks passed!
 [... 2 lines omitted ...]
 184 files already formatted
 [... 26 lines omitted ...]
-1340 passed, 10 skipped, 194 subtests passed in 13.58s
+1340 passed, 10 skipped, 194 subtests passed in 13.28s
 [... 16 lines omitted ...]
-======================= 204 passed, 1 skipped in 47.24s =======================
+======================= 204 passed, 1 skipped in 46.04s =======================
 [... 346 lines omitted ...]
 Successfully built support_python-4.0.0rc0.tar.gz and support_python-4.0.0rc0-py3-none-any.whl
 ```

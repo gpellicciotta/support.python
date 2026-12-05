@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-05T14:26:22Z"
+review_round: 2
+review_requested_at: "2026-12-05T14:28:52Z"
+review_session: codex-20261205-c87b45
 ---
 # T0119: Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
 
@@ -58,4 +59,18 @@ See [technical-spec.md](T0119-redact-json-bodies-structurally-in-record-session-
 
 - [2026-12-05] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-05] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: CR-only JSON line endings are not preserved.
+  - Findings: [review-findings-1.md](T0119-redact-json-bodies-structurally-in-record-session-so/review-findings-1.md).
+
+- [2026-12-05] **[Implement]**
+  Addressed round 1: CR-only JSON keeps its multi-line layout and line endings, with a failing assertion first.
+
+- [2026-12-05] **[Verify]**
+  Reran python scripts/devops.py check after the rework; all stages pass.
+  - 1340 fast and 204 slow tests passed.
+
+- [2026-12-05] **[Review]**
+  Round 2 requested (mode: agent).
 
