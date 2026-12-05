@@ -18,6 +18,7 @@ A summarized overview of all changes, per version of this project.
 - CLI: **[breaking]** Made `processes list --format json` write `start-time` in UTC instead of a zoneless local `started`.
 - CLI: **[breaking]** Made `record-session` write recording version 2 with kebab-case keys, UTC `Z` start times, and `exit-code` expectations.
 - CLI: Made the `record-session` player render version 1 and version 2 recordings.
+- Docs: Gave every `--format json` document an indented `jsonc` example that marks optional keys.
 - Docs: Documented every recording field, including `command`, `method`, `url`, and `request-body`.
 - CLI: **[breaking]** Renamed `agent-files list` JSON keys to kebab-case and wrote `schema-version` in skills manifests.
 - Config: Documented kebab-case `agent-files` tool definition keys, which error messages now name; snake_case still works.

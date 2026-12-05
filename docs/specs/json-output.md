@@ -11,6 +11,7 @@ Sources are the tool modules in [tools/](../../src/support_python/tools/) and [c
 - Field names and status values use kebab-case, as the [JSON Guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/json-guidelines.md) require.
 - Paths are strings; tools show them relative to the repository root or current directory when possible.
 - Optional fields are omitted, never `null`, unless a field table says `null` is possible.
+- Examples mark optional fields with `// optional`; JSON output itself carries no comments.
 - The exit code follows the text mode: `0` for success, `1` for findings or failures, `2` for invalid arguments.
 - A run that fails before it has results, such as invalid arguments, prints no document.
 - Indentation is not part of the contract; parse the output.
@@ -27,9 +28,15 @@ An array of process objects; `[]` when nothing matches.
 | `start-time` | string, null | UTC start time with a `Z` suffix; `null` when unknown |
 | `cwd`        | string, null | Working directory; `null` when unknown or unreadable  |
 
-```json
+```jsonc
 [
-  {"pid": 4120, "ppid": 1032, "name": "python.exe", "start-time": "2026-11-11T08:14:02Z", "cwd": "C:\\work\\app"}
+  {
+    "pid": 4120,
+    "ppid": 1032,
+    "name": "python.exe",
+    "start-time": "2026-11-11T08:14:02Z",
+    "cwd": "C:\\work\\app"
+  }
 ]
 ```
 
@@ -54,6 +61,20 @@ An array with one entry per PID, in argument order.
 
 The array is empty when the protected process hierarchy cannot be inspected; the exit code is `1`.
 
+```jsonc
+[
+  {
+    "pid": 4120,
+    "outcome": "killed"
+  },
+  {
+    "pid": 5304,
+    "outcome": "failed",
+    "detail": "Access is denied." // optional
+  }
+]
+```
+
 ## `agent-files`
 ### `list`
 An array with one entry per configured tool.
@@ -67,6 +88,20 @@ An array with one entry per configured tool.
 | `version`           | string  | First line of `--version`, `unknown`, or `not found` |
 | `instructions-file` | string  | Global instructions file                             |
 | `skills-dir`        | string  | Skills directory, or `n/a` when the tool has none    |
+
+```jsonc
+[
+  {
+    "tool": "claude-code",
+    "command": "claude",
+    "available": true,
+    "executable": "/usr/local/bin/claude",
+    "version": "2.1.0 (Claude Code)",
+    "instructions-file": "/home/dev/.claude/CLAUDE.md",
+    "skills-dir": "/home/dev/.claude/skills"
+  }
+]
+```
 
 ### `sync` and `check`
 An array with one entry per selected tool; also for `sync --dry-run`.
@@ -85,9 +120,13 @@ An array with one entry per selected tool; also for `sync --dry-run`.
 | `failed`          | A write or deletion failed; the failure is the last `changes` entry |
 | `unavailable`     | A target file cannot be read or has invalid guarded-block markers   |
 
-```json
+```jsonc
 [
-  {"tool": "claude-code", "status": "synced", "changes": ["instructions file updated: ~/.claude/CLAUDE.md"]}
+  {
+    "tool": "claude-code",
+    "status": "synced",
+    "changes": ["instructions file updated: ~/.claude/CLAUDE.md"]
+  }
 ]
 ```
 
@@ -103,10 +142,64 @@ One object; `generate --dry-run` reports the same statuses and writes nothing.
 | `skills`  | array[object] | One entry per derived skill                            |
 | `issues`  | array[object] | Problems found; empty when `ok` is `true`              |
 
+```jsonc
+{
+  "ok": true,
+  "dry-run": false,
+  "digest": {
+    "path": "agent-digest.md",
+    "status": "updated",
+    "bytes": 9120,
+    "max-bytes": 12288
+  },
+  "skills": [
+    {
+      "name": "python-guidelines",
+      "path": "agent-skills/python-guidelines/SKILL.md",
+      "status": "created",
+      "files": []
+    }
+  ],
+  "issues": []
+}
+```
+
 ### `check`
 One object with the same `ok`, `digest`, `skills`, and `issues` fields, and no `dry-run`.
 `digest` and `skills` are `null` and `[]` when front-matter fails to parse.
 The exit code is `1` when `ok` is `false`.
+
+```jsonc
+{
+  "ok": false,
+  "digest": {
+    "path": "agent-digest.md",
+    "status": "stale",
+    "bytes": 9120,
+    "max-bytes": 12288
+  },
+  "skills": [
+    {
+      "name": "python-guidelines",
+      "path": "agent-skills/python-guidelines/SKILL.md",
+      "status": "up-to-date",
+      "files": [
+        {
+          "path": "agent-skills/python-guidelines/references/recipes.md",
+          "status": "up-to-date"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "check": "stale-digest",
+      "path": "agent-digest.md",
+      "message": "agent-digest.md is out of date"
+    }
+  ]
+}
+```
 
 ### Shared Objects
 `digest` object:
@@ -146,28 +239,6 @@ The exit code is `1` when `ok` is `false`.
 | `check`    | `frontmatter`, `skill-index`, `missing-skill`, `stale-skill`, `missing-skill-file`, `stale-skill-file` |
 | `check`    | `escaping-link`, `missing-digest`, `stale-digest`, `word-budget`, `relative-link`                      |
 
-```json
-{
-  "ok": true,
-  "dry-run": false,
-  "digest": {
-    "path": "agent-digest.md",
-    "status": "updated",
-    "bytes": 9120,
-    "max-bytes": 12288
-  },
-  "skills": [
-    {
-      "name": "python-guidelines",
-      "path": "agent-skills/python-guidelines/SKILL.md",
-      "status": "created",
-      "files": []
-    }
-  ],
-  "issues": []
-}
-```
-
 ## `lint-markdown`
 ### `check`
 | Field           | Type          | Meaning                                   |
@@ -187,6 +258,23 @@ Issue object, shared by `check` and `fix`:
 | `message`   | string  | Problem description                                        |
 | `fixable`   | boolean | `fix` can repair the issue                                 |
 
+```jsonc
+{
+  "files-checked": 12,
+  "issues": [
+    {
+      "path": "docs/a.md",
+      "line": 4,
+      "column": 1,
+      "rule-id": "MD017",
+      "rule-name": "aligned-tables",
+      "message": "Markdown table columns and delimiter pipes are not vertically aligned",
+      "fixable": true
+    }
+  ]
+}
+```
+
 ### `fix`
 `fix --dry-run` reports the same fields and writes nothing.
 
@@ -196,6 +284,30 @@ Issue object, shared by `check` and `fix`:
 | `files-checked` | integer       | Number of Markdown files linted                               |
 | `fixed`         | array[object] | Files that changed: `{"path": string, "fixes": array[issue]}` |
 | `issues`        | array[object] | Issues that remain after fixing; the exit code is `1` if any  |
+
+```jsonc
+{
+  "dry-run": false,
+  "files-checked": 12,
+  "fixed": [
+    {
+      "path": "docs/a.md",
+      "fixes": [
+        {
+          "path": "docs/a.md",
+          "line": 4,
+          "column": 1,
+          "rule-id": "MD017",
+          "rule-name": "aligned-tables",
+          "message": "Markdown table columns and delimiter pipes are not vertically aligned",
+          "fixable": true
+        }
+      ]
+    }
+  ],
+  "issues": []
+}
+```
 
 ### `rules`
 `{"rules": [...]}` with one entry per registered rule.
@@ -209,11 +321,17 @@ Issue object, shared by `check` and `fix`:
 | `enabled` | boolean | The active profile enables the rule                     |
 | `source`  | string  | `builtin` or the plugin entry that registered it        |
 
-```json
+```jsonc
 {
-  "files-checked": 12,
-  "issues": [
-    {"path": "docs/a.md", "line": 4, "column": 1, "rule-id": "MD017", "rule-name": "aligned-tables", "message": "Table is not aligned.", "fixable": true}
+  "rules": [
+    {
+      "id": "MD001",
+      "name": "heading-increment",
+      "scope": "heading",
+      "fixable": false,
+      "enabled": true,
+      "source": "builtin"
+    }
   ]
 }
 ```
@@ -226,6 +344,15 @@ An array with one entry per discovered repository.
 | :----- | :----- | :---------------------------- |
 | `name` | string | Backup name of the repository |
 | `path` | string | Repository path               |
+
+```jsonc
+[
+  {
+    "name": "app",
+    "path": "C:\\work\\app"
+  }
+]
+```
 
 ### `backup`
 An array with one entry per repository and enabled layer; also for `backup --dry-run`.
@@ -247,6 +374,22 @@ An array with one entry per repository and enabled layer; also for `backup --dry
 | `skipped`       | `mirror`, `archive` | The repository has no commits                 |
 | `failed`        | `mirror`, `archive` | The layer failed; `detail` explains why       |
 
+```jsonc
+[
+  {
+    "repository": "app",
+    "layer": "mirror",
+    "status": "mirrored"
+  },
+  {
+    "repository": "empty-repo",
+    "layer": "archive",
+    "status": "skipped",
+    "detail": "repo has no commits" // optional
+  }
+]
+```
+
 ### `restore`
 One object, printed once the source and target are resolved.
 
@@ -259,8 +402,14 @@ One object, printed once the source and target are resolved.
 | `branch` | string, null | Checked-out branch; `null` when none was restored  |
 | `detail` | string       | Failure message; present for some `failed` results |
 
-```json
-{"status": "restored", "kind": "mirror", "source": "D:/backups/app.git", "target": "C:/restore/app", "branch": "main"}
+```jsonc
+{
+  "status": "restored",
+  "kind": "mirror",
+  "source": "D:/backups/app.git",
+  "target": "C:/restore/app",
+  "branch": "main"
+}
 ```
 
 ## `record-session`
@@ -273,8 +422,10 @@ With `--dry-run`, one object listing the planned step kinds in scenario order:
 | :------ | :------------ | :---------------------------------- |
 | `steps` | array[string] | Step kinds: `cli`, `rest`, or `web` |
 
-```json
-{"steps": ["cli", "rest", "web"]}
+```jsonc
+{
+  "steps": ["cli", "rest", "web"]
+}
 ```
 
 ### `render`
@@ -288,8 +439,14 @@ One object summarizing the written player.
 | `steps`     | integer | Number of recorded steps                   |
 | `video`     | boolean | Whether a recorded WebM video was embedded |
 
-```json
-{"recording": "out.json", "output": "out.html", "title": "Check the service", "steps": 3, "video": false}
+```jsonc
+{
+  "recording": "out.json",
+  "output": "out.html",
+  "title": "Check the service",
+  "steps": 3,
+  "video": false
+}
 ```
 
 ## `config` Command Group
@@ -297,7 +454,23 @@ One object summarizing the written player.
 `processes`, `agent-digest`, and `record-session` have no `config` command.
 
 ### `config list`
-`{"settings": [entry, ...]}`
+One object whose `settings` array holds one `entry` object per setting, as `config get` prints it.
+
+```jsonc
+{
+  "settings": [
+    {
+      "name": "profile",
+      "value": "dev-guidelines",
+      "source": "project",
+      "type": "string",
+      "default": null,
+      "description": "Base profile, default or dev-guidelines; the default profile when unset.",
+      "secret": false
+    }
+  ]
+}
+```
 
 ### `config get NAME`
 One `entry` object.
@@ -312,10 +485,50 @@ One `entry` object.
 | `description` | string  | Setting description                                                    |
 | `secret`      | boolean | The value is masked                                                    |
 
+```jsonc
+{
+  "name": "depth",
+  "value": 3,
+  "source": "user",
+  "type": "integer",
+  "default": 2,
+  "description": "Maximum scan depth below each root.",
+  "secret": false
+}
+```
+
 ### `config names`
-`{"names": [{"name", "type", "default", "description"}, ...]}`
+One object whose `names` array holds the `name`, `type`, `default`, and `description` of each setting.
+
+```jsonc
+{
+  "names": [
+    {
+      "name": "depth",
+      "type": "integer",
+      "default": 2,
+      "description": "Maximum scan depth below each root."
+    }
+  ]
+}
+```
 
 ### `config path`
-`{"path": string}` for one file.
+One object with the file path of the tier the command targets.
+
+```jsonc
+{
+  "path": "/home/dev/project/.lint-markdown.json"
+}
+```
+
 With `--all`, an object from tier to path: `project`, `user`, and `system`, limited to the tiers the tool supports.
 With `--config PATH`, the `--all` object is `{"config": string}`.
+
+```jsonc
+{
+  "project": "/home/dev/project/.lint-markdown.json",
+  "user": "/home/dev/.config/lint-markdown/config.json",
+  "system": "/etc/lint-markdown/config.json"
+}
+```
