@@ -4,8 +4,8 @@ An overview of all tasks and their planning.
 ---
 
 ## Next Milestone
-- [ ] T0178 [needs: T0177] Indent every --format json document by two spaces, including lint-markdown, processes kill, and config output.
-- [ ] T0177 Reformat the JSON examples in json-output.md and scenario-recording.md as the documentation guidelines require.
+- [ ] T0178 Indent every --format json document by two spaces, including lint-markdown, processes kill, and config output.
+- [x] T0177 Reformat the JSON examples in json-output.md and scenario-recording.md as the documentation guidelines require.
 - [x] T0176 Write recording format version 2 with kebab-case keys and UTC Z times, documenting every field, and play both versions.
 - [x] T0175 Rename the agent-files JSON output and skills manifest keys to kebab-case, still reading old manifests.
 - [x] T0174 Rename the agent-digest JSON output keys to kebab-case.
