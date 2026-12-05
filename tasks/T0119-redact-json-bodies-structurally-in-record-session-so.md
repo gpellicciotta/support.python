@@ -4,16 +4,18 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-05T14:23:37Z"
-ended_at: —
+ended_at: "2026-12-05T14:29:32Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-05T14:28:52Z"
-review_session: codex-20261205-c87b45
+review_session: codex-20261205-97fcca
+reviewed_by: "@codex"
+completion-commit: 03935ad7205b426be536c3589f054194ac003501
 ---
 # T0119: Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
 
@@ -30,7 +32,7 @@ See [technical-spec.md](T0119-redact-json-bodies-structurally-in-record-session-
 - [x] **[Implement]** Redact JSON objects and arrays structurally, falling back to the text rules for other text.
 - [x] **[Verify]**    Run the affected tests and the installed record-session scenario.
 - [x] **[Doc]**       Update the scenario recording spec and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -73,4 +75,11 @@ See [technical-spec.md](T0119-redact-json-bodies-structurally-in-record-session-
 
 - [2026-12-05] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-05] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approve.
+  - Findings: [review-findings-2.md](T0119-redact-json-bodies-structurally-in-record-session-so/review-findings-2.md).
+
+- [2026-12-05] **[Complete]**
+  Task completed successfully.
 

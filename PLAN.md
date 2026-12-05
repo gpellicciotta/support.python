@@ -12,7 +12,7 @@ An overview of all tasks and their planning.
 - [x] T0174 Rename the agent-digest JSON output keys to kebab-case.
 - [x] T0173 Rename the lint-markdown JSON output keys and rule scope values to kebab-case.
 - [x] T0172 Open v4.0.0 and write processes start times and other dataclass JSON as kebab-case keys and UTC Z times.
-- [ ] T0119 Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
+- [x] T0119 Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
 
 ---
 
