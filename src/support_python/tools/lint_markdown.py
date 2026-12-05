@@ -93,7 +93,7 @@ def _discover_config_path(input_paths: List[Path], repo_root: Path, logger: Opti
 def _emit_json_check(logger: CliLogger, files_checked: int, issues: List[LintIssue], repo_root: Path) -> None:
     """Emit the JSON check payload on stdout."""
     payload = {
-        "files_checked": files_checked,
+        "files-checked": files_checked,
         "issues": [issue.to_dict(relative_to=repo_root) for issue in issues],
     }
     logger.emit_json(payload)
@@ -109,8 +109,8 @@ def _emit_json_fix(
 ) -> None:
     """Emit the JSON fix payload on stdout: fixed files with their fixes, and the remaining issues."""
     payload = {
-        "dry_run": dry_run,
-        "files_checked": files_checked,
+        "dry-run": dry_run,
+        "files-checked": files_checked,
         "fixed": [
             {
                 "path": str(path.relative_to(repo_root) if path.is_relative_to(repo_root) else path),
@@ -211,7 +211,7 @@ def run_rules(args: argparse.Namespace, logger: CliLogger) -> int:
         {
             "id": rule.rule_id,
             "name": rule.name,
-            "scope": rule.scope,
+            "scope": rule.scope.replace("_", "-"),
             "fixable": rule.fixable,
             "enabled": linter.is_rule_enabled(rule.rule_id),
             "source": sources.get(rule.rule_id.strip().upper(), "builtin"),

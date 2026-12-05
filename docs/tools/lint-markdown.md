@@ -17,7 +17,7 @@ lint-markdown version
 ```
 
 Supported actions, profile, and rule options:
-- `check` lints Markdown files and exits `1` if violations are found; `--format text|json` selects text output or a single JSON object (`{"files_checked": N, "issues": [{"path", "line", "column", "rule_id", "rule_name", "message", "fixable"}]}`) on `stdout`.
+- `check` lints Markdown files and exits `1` if violations are found; `--format text|json` selects text output or a single JSON object (`{"files-checked": N, "issues": [{"path", "line", "column", "rule-id", "rule-name", "message", "fixable"}]}`) on `stdout`.
 - `fix` rewrites files in-place (`MD005`, `MD010`, `MD011`, `MD012`, `MD015`, `MD016`, `MD017`) and then lints; `MD011` allows up to two trailing spaces (a hard line break) and flags longer runs and any trailing tab; `fix` trims longer runs to two spaces and removes trailing tabs; `--dry-run` lists planned fixes without writing and exits `0`; `--format text|json` selects text output or the JSON document in [JSON Output of `fix`](#json-output-of-fix).
 - `rules` lists every rule with `id`, `name`, `scope`, `fixable`, `enabled` (under the active profile), and `source` (`builtin` or the plugin entry); `--format json` prints `{"rules": [...]}`.
 - In `json` mode, log messages go to `stderr` so `stdout` holds only the JSON document.
@@ -104,25 +104,25 @@ Relative plugin paths resolve against the folder of the file that lists them, or
 `fix --format json` prints one JSON object on `stdout`:
 ```json
 {
-  "dry_run": false,
-  "files_checked": 2,
+  "dry-run": false,
+  "files-checked": 2,
   "fixed": [
     {
       "path": "docs/dirty.md",
       "fixes": [
-        {"path": "docs/dirty.md", "line": 3, "column": 1, "rule_id": "MD005", "rule_name": "dash-bullets", "message": "...", "fixable": true}
+        {"path": "docs/dirty.md", "line": 3, "column": 1, "rule-id": "MD005", "rule-name": "dash-bullets", "message": "...", "fixable": true}
       ]
     }
   ],
   "issues": [
-    {"path": "docs/dirty.md", "line": 5, "column": 1, "rule_id": "MD001", "rule_name": "heading-increment", "message": "...", "fixable": false}
+    {"path": "docs/dirty.md", "line": 5, "column": 1, "rule-id": "MD001", "rule-name": "heading-increment", "message": "...", "fixable": false}
   ]
 }
 ```
 
 - `fixed` lists each rewritten file, or each file `--dry-run` would rewrite, with the issues the fix resolves.
 - `issues` lists every issue that remains after fixing, in the shape of `check --format json`.
-- `dry_run` is `true` when `--dry-run` is set; nothing is written and `issues` shows what would remain.
+- `dry-run` is `true` when `--dry-run` is set; nothing is written and `issues` shows what would remain.
 - Exit codes match `text` mode: `1` when issues remain, `0` after `--dry-run`, and `2` for invalid arguments or missing paths with nothing on `stdout`.
 - Log messages go to `stderr`.
 
@@ -174,6 +174,7 @@ The rule's `scope` selects when the linter calls `check(ctx)`:
 - `code_fence` runs on each opening code fence, with `ctx.fence_lang` set.
 - `heading` runs on each heading outside code blocks, with `ctx.heading_level` and `ctx.heading_title` set.
 - `prose` (the default) runs on other lines outside code blocks; `ctx.sanitized` drops code spans and HTML comments.
+- `rules` output shows each scope with dashes, such as `code-fence`; plugins keep the underscore value in Python.
 
 Use rule IDs that cannot clash with built-in `MD0xx` IDs, such as an `X` prefix.
 These plugin problems exit `2` with an error naming the plugin:

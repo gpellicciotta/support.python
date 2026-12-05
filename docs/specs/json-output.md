@@ -162,7 +162,7 @@ The exit code is `1` when `ok` is `false`.
 ### `check`
 | Field           | Type          | Meaning                                   |
 | :-------------- | :------------ | :---------------------------------------- |
-| `files_checked` | integer       | Number of Markdown files linted           |
+| `files-checked` | integer       | Number of Markdown files linted           |
 | `issues`        | array[object] | Issues found; the exit code is `1` if any |
 
 Issue object, shared by `check` and `fix`:
@@ -172,8 +172,8 @@ Issue object, shared by `check` and `fix`:
 | `path`      | string  | File path, relative to the current directory when possible |
 | `line`      | integer | 1-based line number                                        |
 | `column`    | integer | 1-based column number                                      |
-| `rule_id`   | string  | Rule ID, such as `MD017`                                   |
-| `rule_name` | string  | Rule name, such as `aligned-tables`                        |
+| `rule-id`   | string  | Rule ID, such as `MD017`                                   |
+| `rule-name` | string  | Rule name, such as `aligned-tables`                        |
 | `message`   | string  | Problem description                                        |
 | `fixable`   | boolean | `fix` can repair the issue                                 |
 
@@ -182,28 +182,28 @@ Issue object, shared by `check` and `fix`:
 
 | Field           | Type          | Meaning                                                       |
 | :-------------- | :------------ | :------------------------------------------------------------ |
-| `dry_run`       | boolean       | The run wrote nothing                                         |
-| `files_checked` | integer       | Number of Markdown files linted                               |
+| `dry-run`       | boolean       | The run wrote nothing                                         |
+| `files-checked` | integer       | Number of Markdown files linted                               |
 | `fixed`         | array[object] | Files that changed: `{"path": string, "fixes": array[issue]}` |
 | `issues`        | array[object] | Issues that remain after fixing; the exit code is `1` if any  |
 
 ### `rules`
 `{"rules": [...]}` with one entry per registered rule.
 
-| Field     | Type    | Meaning                                          |
-| :-------- | :------ | :----------------------------------------------- |
-| `id`      | string  | Rule ID                                          |
-| `name`    | string  | Rule name                                        |
-| `scope`   | string  | Rule scope, such as `prose` or `heading`         |
-| `fixable` | boolean | `fix` can repair the rule's issues               |
-| `enabled` | boolean | The active profile enables the rule              |
-| `source`  | string  | `builtin` or the plugin entry that registered it |
+| Field     | Type    | Meaning                                                 |
+| :-------- | :------ | :------------------------------------------------------ |
+| `id`      | string  | Rule ID                                                 |
+| `name`    | string  | Rule name                                               |
+| `scope`   | string  | Rule scope, such as `prose`, `heading`, or `code-fence` |
+| `fixable` | boolean | `fix` can repair the rule's issues                      |
+| `enabled` | boolean | The active profile enables the rule                     |
+| `source`  | string  | `builtin` or the plugin entry that registered it        |
 
 ```json
 {
-  "files_checked": 12,
+  "files-checked": 12,
   "issues": [
-    {"path": "docs/a.md", "line": 4, "column": 1, "rule_id": "MD017", "rule_name": "aligned-tables", "message": "Table is not aligned.", "fixable": true}
+    {"path": "docs/a.md", "line": 4, "column": 1, "rule-id": "MD017", "rule-name": "aligned-tables", "message": "Table is not aligned.", "fixable": true}
   ]
 }
 ```

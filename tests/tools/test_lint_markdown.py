@@ -185,18 +185,18 @@ class TestCLIAndMain(unittest.TestCase):
             code, out, _ = run_main(["check", "--format", "json", "--offline", tmp_dir])
             self.assertEqual(code, 1)
             payload = json.loads(out)
-            self.assertEqual(payload["files_checked"], 1)
+            self.assertEqual(payload["files-checked"], 1)
             issues = payload["issues"]
             self.assertEqual(len(issues), 2)
-            expected_keys = {"path", "line", "column", "rule_id", "rule_name", "message", "fixable"}
+            expected_keys = {"path", "line", "column", "rule-id", "rule-name", "message", "fixable"}
             for issue in issues:
                 self.assertEqual(set(issue.keys()), expected_keys)
                 self.assertTrue(issue["path"].endswith("dirty.md"))
-            by_rule = {i["rule_id"]: i for i in issues}
+            by_rule = {i["rule-id"]: i for i in issues}
             self.assertEqual(by_rule["MD005"]["fixable"], True)
             self.assertEqual(by_rule["MD005"]["line"], 3)
             self.assertEqual(by_rule["MD005"]["column"], 1)
-            self.assertEqual(by_rule["MD005"]["rule_name"], "dash-bullets")
+            self.assertEqual(by_rule["MD005"]["rule-name"], "dash-bullets")
             self.assertEqual(by_rule["MD001"]["fixable"], False)
             self.assertEqual(by_rule["MD001"]["line"], 5)
 
@@ -208,7 +208,7 @@ class TestCLIAndMain(unittest.TestCase):
             code, out, err = run_main(["check", "--format", "json", "--offline", tmp_dir])
             self.assertEqual((code, err), (0, ""))
             payload = json.loads(out)
-            self.assertEqual(payload, {"files_checked": 1, "issues": []})
+            self.assertEqual(payload, {"files-checked": 1, "issues": []})
 
     def test_check_format_json_error_reports_to_stderr_and_keeps_stdout_clean(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -232,17 +232,17 @@ class TestCLIAndMain(unittest.TestCase):
             self.assertEqual(code, 1, err)
             self.assertEqual(dirty.read_bytes(), b"# Title\n\n- Asterisk bullet  \n\n### Skipped H3\n")
             payload = json.loads(out)
-            self.assertEqual(set(payload), {"dry_run", "files_checked", "fixed", "issues"})
-            self.assertEqual((payload["dry_run"], payload["files_checked"]), (False, 2))
+            self.assertEqual(set(payload), {"dry-run", "files-checked", "fixed", "issues"})
+            self.assertEqual((payload["dry-run"], payload["files-checked"]), (False, 2))
             self.assertEqual(len(payload["fixed"]), 1)
             entry = payload["fixed"][0]
             self.assertEqual(set(entry), {"path", "fixes"})
             self.assertTrue(entry["path"].endswith("dirty.md"))
-            expected_keys = {"path", "line", "column", "rule_id", "rule_name", "message", "fixable"}
-            self.assertEqual({f["rule_id"] for f in entry["fixes"]}, {"MD005", "MD011"})
+            expected_keys = {"path", "line", "column", "rule-id", "rule-name", "message", "fixable"}
+            self.assertEqual({f["rule-id"] for f in entry["fixes"]}, {"MD005", "MD011"})
             for fix_issue in entry["fixes"]:
                 self.assertEqual(set(fix_issue), expected_keys)
-            self.assertEqual([i["rule_id"] for i in payload["issues"]], ["MD001"])
+            self.assertEqual([i["rule-id"] for i in payload["issues"]], ["MD001"])
             self.assertEqual(set(payload["issues"][0]), expected_keys)
             self.assertIn("Auto-fixed formatting issues in 1 file.", err)
             self.assertIn("Found 1 lint issue", err)
@@ -254,7 +254,7 @@ class TestCLIAndMain(unittest.TestCase):
             (Path(tmp_dir) / "clean.md").write_bytes(b"# Clean\n\n- Item\n")
             code, out, err = run_main(["fix", "--format", "json", "--offline", tmp_dir])
             self.assertEqual(code, 0, err)
-            self.assertEqual(json.loads(out), {"dry_run": False, "files_checked": 1, "fixed": [], "issues": []})
+            self.assertEqual(json.loads(out), {"dry-run": False, "files-checked": 1, "fixed": [], "issues": []})
 
     def test_fix_format_json_without_markdown_files_emits_empty_document(self) -> None:
         import json
@@ -262,7 +262,7 @@ class TestCLIAndMain(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             code, out, err = run_main(["fix", "--format", "json", "--offline", tmp_dir])
             self.assertEqual(code, 0, err)
-            self.assertEqual(json.loads(out), {"dry_run": False, "files_checked": 0, "fixed": [], "issues": []})
+            self.assertEqual(json.loads(out), {"dry-run": False, "files-checked": 0, "fixed": [], "issues": []})
 
     def test_fix_dry_run_format_json_lists_planned_fixes_and_writes_nothing(self) -> None:
         import json
@@ -275,9 +275,9 @@ class TestCLIAndMain(unittest.TestCase):
             self.assertEqual(code, 0, err)
             self.assertEqual(dirty.read_bytes(), original)
             payload = json.loads(out)
-            self.assertEqual((payload["dry_run"], payload["files_checked"]), (True, 1))
-            self.assertEqual({f["rule_id"] for f in payload["fixed"][0]["fixes"]}, {"MD005", "MD011"})
-            self.assertEqual([i["rule_id"] for i in payload["issues"]], ["MD001"])
+            self.assertEqual((payload["dry-run"], payload["files-checked"]), (True, 1))
+            self.assertEqual({f["rule-id"] for f in payload["fixed"][0]["fixes"]}, {"MD005", "MD011"})
+            self.assertEqual([i["rule-id"] for i in payload["issues"]], ["MD001"])
             self.assertIn("Dry run: would auto-fix", err)
 
     def test_fix_format_json_failures_keep_stdout_clean(self) -> None:
@@ -556,7 +556,7 @@ class TestEndToEnd(unittest.TestCase):
         res_json = self._run_script("check", "--offline", "--format", "json", "docs")
         self.assertEqual(res_json.returncode, 0, res_json.stderr)
         payload = json.loads(res_json.stdout)
-        self.assertGreaterEqual(payload["files_checked"], 1)
+        self.assertGreaterEqual(payload["files-checked"], 1)
         self.assertEqual(payload["issues"], [])
 
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -709,6 +709,21 @@ class TestSharedSettings(unittest.TestCase):
         code, _, err = self.check(env={"LINT_MARKDOWN_DISABLE": "MD999"})
         self.assertEqual(code, 2)
         self.assertIn("MD999", err)
+
+
+def test_lint_issue_to_dict_uses_kebab_case_keys(tmp_path: Path) -> None:
+    from support_python.markdown.lint import LintIssue
+
+    issue = LintIssue(tmp_path / "a.md", 3, 1, "MD005", "dash-bullets", "Use dashes.", fixable=True)
+    assert issue.to_dict(relative_to=tmp_path) == {
+        "path": "a.md",
+        "line": 3,
+        "column": 1,
+        "rule-id": "MD005",
+        "rule-name": "dash-bullets",
+        "message": "Use dashes.",
+        "fixable": True,
+    }
 
 
 if __name__ == "__main__":

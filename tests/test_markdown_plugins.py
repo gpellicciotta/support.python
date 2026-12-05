@@ -253,6 +253,8 @@ def test_rules_action_lists_builtin_and_plugin_rules_as_text(tmp_path: Path, mon
     assert x001.split()[1:] == ["no-todo", "prose", "no", "yes", "rules/no_todo.py"]
     md015 = next(line for line in lines if line.startswith("MD015 "))
     assert md015.split()[4] == "yes"
+    md007 = next(line for line in lines if line.startswith("MD007 "))
+    assert md007.split()[2] == "code-fence"
 
 
 def test_rules_action_emits_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -272,6 +274,8 @@ def test_rules_action_emits_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     }
     assert by_id["MD005"]["fixable"] is True
     assert by_id["MD015"]["enabled"] is True
+    scopes = {rid: by_id[rid]["scope"] for rid in ("MD012", "MD011", "MD007", "MD017")}
+    assert scopes == {"MD012": "document-pre", "MD011": "raw-line", "MD007": "code-fence", "MD017": "document-post"}
     assert {rule["source"] for rule in rules if rule["id"] != "X001"} == {"builtin"}
 
 

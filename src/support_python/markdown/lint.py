@@ -87,7 +87,7 @@ class LintIssue:
         return f"{path_str}:{self.line_number}:{self.column_number}: {self.rule_id} [{self.rule_name}] {self.message}"
 
     def to_dict(self, relative_to: Optional[Path] = None) -> dict[str, object]:
-        """Serialize this issue as a JSON-compatible dictionary."""
+        """Serialize this issue as a JSON-compatible dictionary with kebab-case keys."""
         path_str = str(self.file_path)
         if relative_to:
             try:
@@ -98,8 +98,8 @@ class LintIssue:
             "path": path_str,
             "line": self.line_number,
             "column": self.column_number,
-            "rule_id": self.rule_id,
-            "rule_name": self.rule_name,
+            "rule-id": self.rule_id,
+            "rule-name": self.rule_name,
             "message": self.message,
             "fixable": self.fixable,
         }
