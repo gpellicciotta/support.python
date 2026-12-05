@@ -14,6 +14,7 @@
 - docs/specs/json-output.md
 - docs/tools/lint-markdown.md
 - docs/migration-v4.md
+- tests/test_markdown_plugins.py
 
 ### Tests
 - Unit: `LintIssue.to_dict` returns `rule-id` and `rule-name`.
