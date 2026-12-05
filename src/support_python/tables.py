@@ -7,16 +7,20 @@ switching (table vs. JSON) for CLI tools.
 from __future__ import annotations
 
 import dataclasses
-from datetime import datetime
+from datetime import date, datetime, timezone
 import json
 from typing import Any, Optional, Sequence, TextIO
+
+from .dates import to_wire_date
 
 
 def json_serial(obj: Any) -> Any:
     """Serialize objects not handled by default JSON encoders into serializable representations.
 
-    Supports objects implementing ``to_wire()``, dataclass instances, datetime objects,
+    Supports objects implementing ``to_wire()``, dataclass instances, datetime and date objects,
     sets/frozensets, and objects with a ``.value`` attribute (like enums).
+    Dataclass field names become kebab-case keys. Datetimes become UTC ``YYYY-MM-DDTHH:MM:SSZ`` strings,
+    treating naive values as local time; dates become ``YYYY-MM-DD``.
 
     Args:
         obj: The object instance to serialize.
@@ -30,8 +34,10 @@ def json_serial(obj: Any) -> Any:
     if hasattr(obj, "to_wire") and callable(getattr(obj, "to_wire")):
         return obj.to_wire()
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return dataclasses.asdict(obj)
+        return {field.name.replace("_", "-"): getattr(obj, field.name) for field in dataclasses.fields(obj)}
     if isinstance(obj, datetime):
+        return to_wire_date(obj.astimezone(timezone.utc))
+    if isinstance(obj, date):
         return obj.isoformat()
     if isinstance(obj, (set, frozenset)):
         return list(obj)

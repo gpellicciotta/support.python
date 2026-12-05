@@ -9,6 +9,7 @@ See also:
 - [Documentation index](docs/index.md)
 - [Migrating to v2.0.0](docs/migration-v2.md)
 - [Migrating to v3.0.0](docs/migration-v3.md)
+- [Migrating to v4.0.0](docs/migration-v4.md)
 
 ## Bootstrap
 ```bash

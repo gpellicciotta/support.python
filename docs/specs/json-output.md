@@ -19,17 +19,17 @@ Sources are the tool modules in [tools/](../../src/support_python/tools/) and [c
 ### `list`
 An array of process objects; `[]` when nothing matches.
 
-| Field     | Type         | Meaning                                              |
-| :-------- | :----------- | :--------------------------------------------------- |
-| `pid`     | integer      | Process ID                                           |
-| `ppid`    | integer      | Parent process ID                                    |
-| `name`    | string       | Executable name                                      |
-| `started` | string, null | ISO 8601 start time; `null` when unknown             |
-| `cwd`     | string, null | Working directory; `null` when unknown or unreadable |
+| Field        | Type         | Meaning                                               |
+| :----------- | :----------- | :---------------------------------------------------- |
+| `pid`        | integer      | Process ID                                            |
+| `ppid`       | integer      | Parent process ID                                     |
+| `name`       | string       | Executable name                                       |
+| `start-time` | string, null | UTC start time with a `Z` suffix; `null` when unknown |
+| `cwd`        | string, null | Working directory; `null` when unknown or unreadable  |
 
 ```json
 [
-  {"pid": 4120, "ppid": 1032, "name": "python.exe", "started": "2026-11-11T09:14:02", "cwd": "C:\\work\\app"}
+  {"pid": 4120, "ppid": 1032, "name": "python.exe", "start-time": "2026-11-11T08:14:02Z", "cwd": "C:\\work\\app"}
 ]
 ```
 

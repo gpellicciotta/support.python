@@ -14,7 +14,9 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v3.5.0-pre
+## v4.0.0-pre
+- CLI: **[breaking]** Made `processes list --format json` write `start-time` in UTC instead of a zoneless local `started`.
+- Library: **[breaking]** Made `json_serial` write dataclass fields as kebab-case keys and datetimes as UTC `Z` strings.
 - Library: Exported the scenario recording and offline player functions from `support_python`, with a [scenario recording tutorial](docs/tutorials/scenario-recording.md).
 - Docs: Moved the `record-session` reference to [record-session.md](docs/tools/record-session.md) and its JSON documents into [json-output.md](docs/specs/json-output.md), removing `docs/specs/cli-spec.md`.
 

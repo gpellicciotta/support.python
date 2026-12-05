@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -11,6 +11,8 @@ import signal
 import subprocess
 import sys
 from typing import Any, Sequence
+
+from .dates import to_wire_date
 
 from .logging import CliLogger
 
@@ -24,6 +26,16 @@ class ProcessInfo:
     name: str = ""
     started: datetime | None = None
     cwd: str | None = None
+
+    def to_wire(self) -> dict[str, object]:
+        """Return the JSON form: kebab-case keys and a UTC ``start-time``, or ``None`` when unknown."""
+        return {
+            "pid": self.pid,
+            "ppid": self.ppid,
+            "name": self.name,
+            "start-time": to_wire_date(self.started.astimezone(timezone.utc)) if self.started is not None else None,
+            "cwd": self.cwd,
+        }
 
 
 def windows_process_snapshot() -> dict[int, tuple[int, str]]:

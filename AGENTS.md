@@ -10,6 +10,7 @@ It ships `processes`, `agent-files`, `agent-digest`, `lint-markdown`, `git-repos
 See [README.md](README.md) for usage, [index.md](docs/index.md) for all documentation, and [devops.md](docs/devops.md) for operations.
 [migration-v2.md](docs/migration-v2.md) maps every v1.x name to its v2.0.0 replacement.
 [migration-v3.md](docs/migration-v3.md) maps every breaking change since v2.0.0 to its v3.0.0 replacement.
+[migration-v4.md](docs/migration-v4.md) maps every breaking change since v3.0.0 to its v4.0.0 replacement.
 
 ## Commands
 - Bootstrap a fresh checkout: `python scripts/bootstrap-dev-environment.py`

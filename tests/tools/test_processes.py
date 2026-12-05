@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import contextlib
-from datetime import datetime
+from datetime import datetime, timezone
 import io
 import json
 import os
@@ -352,3 +352,33 @@ def test_processes_help_uses_mustache_placeholders(capsys: pytest.CaptureFixture
     assert "processes kill {{pid}}... [options]" in out
     assert "processes list --cwd {{project-root}}" in out
     assert "/path/to/" not in out
+
+
+def test_process_info_to_wire_writes_start_time_in_utc() -> None:
+    started = datetime(2026, 11, 7, 12, 0, 0, 123456)
+    info = ProcessInfo(pid=10, ppid=1, name="python", started=started, cwd="/work")
+    assert info.to_wire() == {
+        "pid": 10,
+        "ppid": 1,
+        "name": "python",
+        "start-time": started.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "cwd": "/work",
+    }
+    assert ProcessInfo(pid=11, ppid=1).to_wire() == {"pid": 11, "ppid": 1, "name": "", "start-time": None, "cwd": None}
+
+
+@pytest.mark.slow
+def test_processes_list_json_reports_kebab_case_keys_and_utc_start_time() -> None:
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        time.sleep(0.5)
+        code, out, _ = run_cli(["list", "--descendants-of", str(child.pid), "--format", "json"])
+        assert code == 0
+        rows = json.loads(out)
+        assert child.pid in [row["pid"] for row in rows]
+        for row in rows:
+            assert set(row) == {"pid", "ppid", "name", "start-time", "cwd"}
+            datetime.strptime(row["start-time"], "%Y-%m-%dT%H:%M:%SZ")
+    finally:
+        child.kill()
+        child.wait(timeout=30)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 import io
 import json
@@ -60,7 +60,7 @@ class TablesTests(unittest.TestCase):
         self.assertEqual(json_serial(user), {"id": 1, "name": "Alice", "email": "alice@example.com"})
 
         dt = datetime(2026, 9, 18, 12, 0, 0, tzinfo=timezone.utc)
-        self.assertEqual(json_serial(dt), "2026-09-18T12:00:00+00:00")
+        self.assertEqual(json_serial(dt), "2026-09-18T12:00:00Z")
 
         self.assertEqual(json_serial(SampleEnum.ACTIVE), "active")
         self.assertEqual(sorted(json_serial({"a", "b"})), ["a", "b"])
@@ -121,3 +121,29 @@ class TablesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@dataclass
+class SampleSession:
+    session_id: str
+    start_time: datetime
+    owner: SampleUser
+
+
+def test_json_serial_writes_dataclass_fields_as_kebab_case_keys() -> None:
+    session = SampleSession("s-1", datetime(2026, 9, 18, 12, 0, 0, tzinfo=timezone.utc), SampleUser(1, "Alice", "a@example.com"))
+    assert json.loads(json.dumps([session], default=json_serial)) == [
+        {
+            "session-id": "s-1",
+            "start-time": "2026-09-18T12:00:00Z",
+            "owner": {"id": 1, "name": "Alice", "email": "a@example.com"},
+        }
+    ]
+
+
+def test_json_serial_writes_times_in_utc_with_second_precision() -> None:
+    offset = datetime(2026, 9, 18, 14, 0, 0, 987654, tzinfo=timezone(timedelta(hours=2)))
+    assert json_serial(offset) == "2026-09-18T12:00:00Z"
+    naive = datetime(2026, 9, 18, 14, 0, 0)
+    assert json_serial(naive) == naive.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert json_serial(date(2026, 9, 18)) == "2026-09-18"
