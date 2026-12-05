@@ -60,6 +60,7 @@ print(summary["steps"], summary["video"])
 - It embeds the recording's relative `video` file as a base64 WebM data URI when that file exists.
 - It raises `ValueError` when the output path equals the recording path or the document has no `steps` list.
 - The summary holds `recording`, `output`, `title`, `steps`, and `video`, as `record-session render --format json` prints it.
+- The player renders version 2 recordings and older version 1 recordings alike.
 
 `render_recording` returns the HTML for a recording dictionary that is already in memory:
 

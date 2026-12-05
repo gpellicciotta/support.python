@@ -5,14 +5,25 @@ from base64 import b64encode
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 from threading import Thread
+import time
 
 import pytest
 
 from support_python import recording
+
+
+def snake_case_keys(value):
+    """Return every object key in a recording that contains an underscore."""
+    if isinstance(value, dict):
+        return [key for key in value if "_" in key] + [key for item in value.values() for key in snake_case_keys(item)]
+    if isinstance(value, list):
+        return [key for item in value for key in snake_case_keys(item)]
+    return []
 
 
 def scenario(tmp_path, *actions):
@@ -38,10 +49,10 @@ def test_cli_terminal_expectations_redaction_and_gaps(tmp_path):
     source = scenario(tmp_path, {"cli": [sys.executable, "-c", command], "expect": {"json": {"/tty": True, "/password": "secret"}}})
     result = recording.record_scenario(source, tmp_path / "out.json", gap_threshold=0.03)
     assert result["passed"]
-    assert result["steps"][0]["exit_code"] == 0
+    assert result["steps"][0]["exit-code"] == 0
     assert "secret" not in result["steps"][0]["output"]
     assert "[redacted]" in result["steps"][0]["output"]
-    assert result["gaps"][0]["duration"] > result["gaps"][0]["playback_duration"] == 0.03
+    assert result["gaps"][0]["duration"] > result["gaps"][0]["playback-duration"] == 0.03
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX pseudo-terminal")
@@ -52,7 +63,7 @@ def test_failed_expectation_records_step_and_halts(tmp_path):
     assert json.loads(target.read_text(encoding="utf-8")) == result
     assert not result["passed"]
     assert len(result["steps"]) == 1
-    assert result["steps"][0]["exit_code"] == 4
+    assert result["steps"][0]["exit-code"] == 4
     assert not (tmp_path / "marker").exists()
 
 
@@ -222,10 +233,10 @@ def test_cli_records_real_terminal_http_and_browser(tmp_path, monkeypatch):
     assert json.loads(run.stdout) == result
     assert [step["kind"] for step in result["steps"]] == ["cli", "rest", "web", "web", "cli", "web"]
     assert result["steps"][-1]["output"] == "Done"
-    assert result["steps"][-1]["video_offset"] > result["steps"][2]["video_offset"] >= 0
+    assert result["steps"][-1]["video-offset"] > result["steps"][2]["video-offset"] >= 0
     video_path = tmp_path / result["video"]
     assert video_path.read_bytes().startswith(b"\x1a\x45\xdf\xa3")
-    masked, visible = _video_pixels(video_path, result["steps"][-1]["video_offset"] - 0.2)
+    masked, visible = _video_pixels(video_path, result["steps"][-1]["video-offset"] - 0.2)
     assert min(masked[:3]) > 220, masked
     assert visible[0] < 30 and visible[1] > 220 and visible[2] < 30, visible
 
@@ -270,7 +281,92 @@ def test_rest_step_records_its_method_and_url(monkeypatch, tmp_path):
     step = recording.record_scenario(source, tmp_path / "out.json")["steps"][0]
     assert step["method"] == "POST"
     assert step["url"] == "http://[redacted]/api/projects/7"
-    assert json.loads(step["request_body"]) == {"name": "demo", "password": "[redacted]"}
+    assert json.loads(step["request-body"]) == {"name": "demo", "password": "[redacted]"}
+
+
+def test_recording_writes_version_2_with_kebab_case_keys_and_utc_start_times(monkeypatch, tmp_path):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    class Opener:
+        def open(self, request, timeout):
+            time.sleep(0.1)
+            raise HTTPError(request.full_url, 200, "OK", {}, BytesIO(b'{"ready": true}'))
+
+    monkeypatch.setattr(recording, "build_opener", lambda *_: Opener())
+    source = scenario(tmp_path, {"rest": {"method": "POST", "url": "http://example.test/", "json": {"go": True}}})
+    target = tmp_path / "out.json"
+    result = recording.record_scenario(source, target, gap_threshold=0.01)
+    assert json.loads(target.read_text(encoding="utf-8")) == result
+    assert result["version"] == 2
+    assert snake_case_keys(result) == []
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", result["start-time"])
+    step = result["steps"][0]
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", step["start-time"])
+    assert {"playback-offset", "request-body"} <= step.keys()
+    assert result["gaps"] and {"playback-offset", "playback-duration"} <= result["gaps"][0].keys()
+
+
+def test_scenario_expectations_take_exit_code_in_kebab_case(tmp_path):
+    accepted = scenario(tmp_path, {"cli": ["tool"], "expect": {"exit-code": 3}})
+    assert recording.load_scenario(accepted)[1][0].expect == {"exit-code": 3}
+    old = scenario(tmp_path, {"cli": ["tool"], "expect": {"exit_code": 3}})
+    with pytest.raises(recording.ScenarioError, match="use 'exit-code' instead of 'exit_code'"):
+        recording.load_scenario(old)
+    wrong_type = scenario(tmp_path, {"cli": ["tool"], "expect": {"exit-code": "3"}})
+    with pytest.raises(recording.ScenarioError, match="exit-code must be an integer"):
+        recording.load_scenario(wrong_type)
+
+
+@pytest.mark.slow
+def test_record_session_records_and_renders_a_version_2_rest_scenario(tmp_path, monkeypatch):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"ready":true}')
+
+        def log_message(self, *_):
+            pass
+
+    src = Path(recording.__file__).resolve().parents[1]
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(src), *sys.path]))
+    tool = [sys.executable, "-m", "support_python.tools.record_session"]
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        source = scenario(
+            tmp_path, {"rest": {"method": "GET", "url": f"http://127.0.0.1:{server.server_port}/status"}, "expect": {"status": 200}}
+        )
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            target = tmp_path / "out.json"
+            run = subprocess.run(
+                [*tool, "record", str(source), "--output", str(target), "--format", "json"],
+                capture_output=True,
+                text=True,
+                cwd=tmp_path,
+                timeout=60,
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+    assert run.returncode == 0, run.stderr + run.stdout
+    result = json.loads(target.read_text(encoding="utf-8"))
+    assert json.loads(run.stdout) == result
+    assert result["version"] == 2 and snake_case_keys(result) == []
+    assert result["start-time"].endswith("Z") and result["steps"][0]["start-time"].endswith("Z")
+    html_path = tmp_path / "out.html"
+    render = subprocess.run(
+        [*tool, "render", str(target), "--output", str(html_path), "--format", "json"],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        timeout=60,
+    )
+    assert render.returncode == 0, render.stderr + render.stdout
+    assert json.loads(render.stdout)["steps"] == 1
+    assert '"playback-offset"' in html_path.read_text(encoding="utf-8")
 
 
 def test_redaction_keeps_numeric_values_of_secret_looking_keys():

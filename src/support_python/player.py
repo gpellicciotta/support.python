@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from base64 import b64encode
+from datetime import datetime, timezone
 from html import escape
 import json
 from pathlib import Path
 import re
 from typing import Any, Optional
 
+from .dates import format_datetime
 from .files import atomic_write_text
 
 __all__ = ["render_recording", "render_recording_file"]
@@ -820,7 +822,7 @@ kbd {
   var gaps = Array.isArray(data.gaps) ? data.gaps : [];
 
   function stepStart(step) {
-    return typeof step.playback_offset === "number" ? step.playback_offset : (step.offset || 0);
+    return typeof step["playback-offset"] === "number" ? step["playback-offset"] : (step.offset || 0);
   }
 
   function stepEnd(step) {
@@ -834,7 +836,7 @@ kbd {
     }
   });
   gaps.forEach(function (gap) {
-    var end = (gap.playback_offset || 0) + (gap.playback_duration || 0);
+    var end = (gap["playback-offset"] || 0) + (gap["playback-duration"] || 0);
     if (end > totalDuration) {
       totalDuration = end;
     }
@@ -861,7 +863,7 @@ kbd {
 
   document.getElementById("recording-meta").textContent =
     steps.length + " steps · " + totalDuration.toFixed(2) + "s playback" +
-    (data.started_at ? " · " + data.started_at : "");
+    (data["start-time"] ? " · " + data["start-time"] : "");
 
   var captionStepNum = document.getElementById("caption-step-num");
   var captionKind = document.getElementById("caption-kind");
@@ -993,8 +995,8 @@ kbd {
 
   function findActiveGap(t) {
     for (var i = 0; i < gaps.length; i += 1) {
-      var start = gaps[i].playback_offset || 0;
-      var dur = gaps[i].playback_duration || 0;
+      var start = gaps[i]["playback-offset"] || 0;
+      var dur = gaps[i]["playback-duration"] || 0;
       if (t >= start && t < start + dur) {
         return gaps[i];
       }
@@ -1069,8 +1071,8 @@ kbd {
 
     var activeGap = findActiveGap(t);
     if (activeGap) {
-      var gStart = activeGap.playback_offset || 0;
-      var gDur = activeGap.playback_duration || 1;
+      var gStart = activeGap["playback-offset"] || 0;
+      var gDur = activeGap["playback-duration"] || 1;
       var gPct = Math.max(0, Math.min(100, ((t - gStart) / gDur) * 100));
       gapLabel.textContent =
         "Waiting — playback pause " + gDur.toFixed(2) + "s (recorded gap " + (activeGap.duration || gDur).toFixed(2) + "s)";
@@ -1106,9 +1108,9 @@ kbd {
       var visibleChars = progress >= 0.99 ? out.length : Math.floor(out.length * progress);
       terminalOutput.textContent = promptOf(step) + "\\n" + (out ? (visibleChars > 0 ? out.slice(0, visibleChars) : "") : "(no terminal output)");
       terminalFrame.scrollTop = terminalFrame.scrollHeight;
-      if (typeof step.exit_code === "number") {
-        cliExitBadge.textContent = "exit " + step.exit_code;
-        cliExitBadge.className = "badge " + (step.exit_code === 0 ? "badge-pass" : "badge-fail");
+      if (typeof step["exit-code"] === "number") {
+        cliExitBadge.textContent = "exit " + step["exit-code"];
+        cliExitBadge.className = "badge " + (step["exit-code"] === 0 ? "badge-pass" : "badge-fail");
       }
       else {
         cliExitBadge.textContent = "CLI";
@@ -1120,8 +1122,8 @@ kbd {
       restStatus.textContent = progress < 0.99 ? "sending" : "HTTP " + statusCode;
       restStatus.className = "badge " + (step.passed === false ? "badge-fail" : "badge-pass");
       restRequestLine.textContent = step.method ? step.method + " " + step.url : step.title;
-      restRequestBody.textContent = step.request_body ? formatBody(step.request_body) : "";
-      restRequestBody.hidden = !step.request_body;
+      restRequestBody.textContent = step["request-body"] ? formatBody(step["request-body"]) : "";
+      restRequestBody.hidden = !step["request-body"];
       restRequestMeta.textContent = dur.toFixed(3) + "s";
       // The response appears only once the step has finished playing, as it would for a live client.
       restResponseContent.hidden = progress < 0.99;
@@ -1145,7 +1147,7 @@ kbd {
       restResponseBody.textContent = formatBody(step.output || "");
     }
     else if (step.kind === "web") {
-      var vOff = typeof step.video_offset === "number" ? step.video_offset : 0;
+      var vOff = typeof step["video-offset"] === "number" ? step["video-offset"] : 0;
       webOffsetBadge.textContent = "video " + vOff.toFixed(2) + "s";
       if (step.output) {
         webOutput.textContent = step.output;
@@ -1394,6 +1396,43 @@ kbd {
 """
 
 
+_VERSION_1_KEYS = {
+    "started_at": "start-time",
+    "exit_code": "exit-code",
+    "request_body": "request-body",
+    "video_offset": "video-offset",
+    "playback_offset": "playback-offset",
+    "playback_duration": "playback-duration",
+}
+
+
+def _upgrade_object(item: Any) -> Any:
+    if not isinstance(item, dict):
+        return item
+    upgraded = {_VERSION_1_KEYS.get(key, key): value for key, value in item.items()}
+    start_time = upgraded.get("start-time")
+    if "started_at" in item and isinstance(start_time, str):
+        try:
+            parsed = datetime.fromisoformat(start_time)
+        except ValueError:
+            pass
+        else:
+            upgraded["start-time"] = format_datetime(parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc))
+    return upgraded
+
+
+def _upgrade_recording(recording: dict[str, Any]) -> dict[str, Any]:
+    """Return a version 2 copy of a version 1 recording; other versions are returned unchanged."""
+    if recording.get("version", 1) != 1:
+        return recording
+    upgraded = _upgrade_object(recording)
+    upgraded["version"] = 2
+    for name in ("steps", "gaps"):
+        if isinstance(upgraded.get(name), list):
+            upgraded[name] = [_upgrade_object(item) for item in upgraded[name]]
+    return upgraded
+
+
 def _safe_json_for_script(payload: dict[str, Any]) -> str:
     return json.dumps(payload).replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
@@ -1402,7 +1441,7 @@ def render_recording(recording: dict[str, Any], *, video_path: Optional[Path] = 
     """Render a recording dictionary as one self-contained offline HTML page."""
     if not isinstance(recording, dict) or not isinstance(recording.get("steps"), list):
         raise ValueError("expected a recording object with a steps list")
-    payload = dict(recording)
+    payload = dict(_upgrade_recording(recording))
     if video_path is not None:
         video_file = Path(video_path)
         if video_file.is_file():

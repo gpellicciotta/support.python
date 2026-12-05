@@ -26,6 +26,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
+from .dates import format_datetime
 from .files import atomic_write_text
 
 __all__ = ["ScenarioError", "ScenarioStep", "load_scenario", "validate_options", "record_scenario"]
@@ -37,7 +38,7 @@ _WEB_ARGUMENTS = {
     "press": {"selector", "key"},
     "text": {"selector"},
 }
-_EXPECTATIONS = {"cli": {"exit_code", "json"}, "rest": {"status", "json"}, "web": {"json"}}
+_EXPECTATIONS = {"cli": {"exit-code", "json"}, "rest": {"status", "json"}, "web": {"json"}}
 
 
 class ScenarioError(ValueError):
@@ -120,9 +121,11 @@ def _parse_step(title: str, narration: str, data: Any) -> ScenarioStep:
         if "url" in action and not _url(action["url"]):
             raise ScenarioError("expected an HTTP or HTTPS URL")
     expect = data.get("expect", {})
+    if isinstance(expect, dict) and "exit_code" in expect:
+        raise ScenarioError("use 'exit-code' instead of 'exit_code'")
     if not isinstance(expect, dict) or expect.keys() - _EXPECTATIONS[kind]:
         raise ScenarioError(f"invalid expectations for {kind}")
-    for key in expect.keys() & {"exit_code", "status"}:
+    for key in expect.keys() & {"exit-code", "status"}:
         if type(expect[key]) is not int:
             raise ScenarioError(f"{key} must be an integer")
     fields = expect.get("json", {})
@@ -203,7 +206,7 @@ def _run_cli(argv: list[str], cwd: Path, timeout: float, events: list[float]) ->
         reader.start()
         try:
             proc = subprocess.run(argv, cwd=cwd, stdin=slave, stdout=slave, stderr=slave, timeout=timeout, check=False)
-            result["exit_code"] = proc.returncode
+            result["exit-code"] = proc.returncode
         except subprocess.TimeoutExpired:
             result["error"] = "command timed out"
         finally:
@@ -286,7 +289,7 @@ def _json_equal(actual: Any, expected: Any) -> bool:
 
 
 def _expectation_error(step: ScenarioStep, result: dict[str, Any]) -> Optional[str]:
-    if step.kind == "cli" and result["exit_code"] != step.expect.get("exit_code", 0):
+    if step.kind == "cli" and result["exit-code"] != step.expect.get("exit-code", 0):
         return "unexpected exit code"
     if step.kind == "rest":
         status = result["status"]
@@ -512,7 +515,7 @@ def _playback(events: list[float], start: float, threshold: float, steps: list[d
         if duration > threshold:
             offset = previous - start
             gaps.append(
-                {"offset": offset, "duration": duration, "playback_offset": offset - removed, "playback_duration": threshold}
+                {"offset": offset, "duration": duration, "playback-offset": offset - removed, "playback-duration": threshold}
             )
             removed += duration - threshold
     gap_index = 0
@@ -521,12 +524,12 @@ def _playback(events: list[float], start: float, threshold: float, steps: list[d
         while gap_index < len(gaps) and gaps[gap_index]["offset"] < step["offset"]:
             removed += gaps[gap_index]["duration"] - threshold
             gap_index += 1
-        step["playback_offset"] = step["offset"] - removed
+        step["playback-offset"] = step["offset"] - removed
     return gaps
 
 
 def _timestamp() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return format_datetime(datetime.now(timezone.utc))
 
 
 def validate_options(source: Path, target: Path, gap_threshold: float, timeout: float) -> None:
@@ -569,7 +572,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
     literals = _literal_pattern(steps)
     redact = partial(_redact_text, literals=literals)
     recorded: list[dict[str, Any]] = []
-    started_at = _timestamp()
+    start_time = _timestamp()
     start = monotonic()
     events = [start]
     page = video = None
@@ -586,7 +589,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                     "title": redact(step.title),
                     "narration": redact(step.narration),
                     "kind": step.kind,
-                    "started_at": _timestamp(),
+                    "start-time": _timestamp(),
                     "offset": step_start - start,
                     "output": "",
                 }
@@ -595,7 +598,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                 elif step.kind == "rest":
                     entry.update(method=step.action["method"], url=redact(step.action["url"]))
                     if "json" in step.action:
-                        entry["request_body"] = redact(json.dumps(step.action["json"], indent=2))
+                        entry["request-body"] = redact(json.dumps(step.action["json"], indent=2))
                 try:
                     if step.kind == "cli":
                         result = _run_cli(step.action, source.resolve().parent, timeout, events)
@@ -609,7 +612,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                             )
                             runtime_errors += (browser_error,)
                             video_start = monotonic()
-                        entry["video_offset"] = max(0.0, step_start - video_start)
+                        entry["video-offset"] = max(0.0, step_start - video_start)
                         result = _run_web(page, step.action)
                     error = result.get("error") or _expectation_error(step, result)
                     entry.update(result)
@@ -633,9 +636,9 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
             if video is not None:
                 video_path = Path(video.path())
         recording = {
-            "version": 1,
+            "version": 2,
             "title": redact(title),
-            "started_at": started_at,
+            "start-time": start_time,
             "passed": recorded[-1]["passed"],
             "duration": events[-1] - start,
             "steps": recorded,

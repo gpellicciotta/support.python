@@ -9,15 +9,16 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 ---
 
 ## JSON Output
-| Tool            | Document             | v3.x                                 | v4.0.0                                            |
-| :-------------- | :------------------- | :----------------------------------- | :------------------------------------------------ |
-| `processes`     | `list --format json` | `started`, local time without a zone | `start-time`, UTC with a `Z` suffix               |
-| `lint-markdown` | `check` and `fix`    | `files_checked`, `dry_run`           | `files-checked`, `dry-run`                        |
-| `lint-markdown` | Issue objects        | `rule_id`, `rule_name`               | `rule-id`, `rule-name`                            |
-| `lint-markdown` | `rules`              | `scope` values such as `code_fence`  | `code-fence`; plugins keep `code_fence` in Python |
-| `agent-digest`  | `generate`           | `dry_run`                            | `dry-run`                                         |
-| `agent-digest`  | `generate`, `check`  | `digest.max_bytes`                   | `digest.max-bytes`                                |
-| `agent-files`   | `list`               | `instructions_file`, `skills_dir`    | `instructions-file`, `skills-dir`                 |
+| Tool             | Document             | v3.x                                 | v4.0.0                                            |
+| :--------------- | :------------------- | :----------------------------------- | :------------------------------------------------ |
+| `processes`      | `list --format json` | `started`, local time without a zone | `start-time`, UTC with a `Z` suffix               |
+| `lint-markdown`  | `check` and `fix`    | `files_checked`, `dry_run`           | `files-checked`, `dry-run`                        |
+| `lint-markdown`  | Issue objects        | `rule_id`, `rule_name`               | `rule-id`, `rule-name`                            |
+| `lint-markdown`  | `rules`              | `scope` values such as `code_fence`  | `code-fence`; plugins keep `code_fence` in Python |
+| `agent-digest`   | `generate`           | `dry_run`                            | `dry-run`                                         |
+| `agent-digest`   | `generate`, `check`  | `digest.max_bytes`                   | `digest.max-bytes`                                |
+| `agent-files`    | `list`               | `instructions_file`, `skills_dir`    | `instructions-file`, `skills-dir`                 |
+| `record-session` | `record`             | Recording version `1`                | Recording version `2`; see [Files](#files)        |
 
 ---
 
@@ -34,6 +35,14 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 ---
 
 ## Files
+`record-session record` and `record_scenario` write recording version 2:
+- `started_at` becomes `start-time`, a UTC `Z` string at second precision, at the top level and in each step.
+- Steps rename `exit_code`, `request_body`, `video_offset`, and `playback_offset` to kebab-case.
+- Gaps rename `playback_offset` and `playback_duration` to kebab-case.
+- `record-session render` and `render_recording` still render version 1 recordings.
+
+Scenario files take `"expect": {"exit-code": 0}`; `exit_code` now fails validation with an error naming `exit-code`.
+
 `agent-files` writes `schema-version` instead of `schema_version` in each skills manifest, such as `.dev-guidelines-skills.json`.
 It still reads manifests with `schema_version`, so existing skills directories keep working.
 Older `agent-files` versions read the new manifests as malformed and fall back to the legacy skill list.

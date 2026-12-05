@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -13,9 +14,9 @@ from support_python import player
 
 def _sample_recording(*, video_name: str | None = None) -> dict:
     data = {
-        "version": 1,
+        "version": 2,
         "title": "Service health check",
-        "started_at": "2026-12-03T10:00:00+00:00",
+        "start-time": "2026-12-03T10:00:00Z",
         "passed": True,
         "duration": 5.5,
         "steps": [
@@ -23,22 +24,22 @@ def _sample_recording(*, video_name: str | None = None) -> dict:
                 "title": "Check CLI status",
                 "narration": "Run the CLI status command.",
                 "kind": "cli",
-                "started_at": "2026-12-03T10:00:00+00:00",
+                "start-time": "2026-12-03T10:00:00Z",
                 "offset": 0.0,
                 "duration": 0.4,
-                "playback_offset": 0.0,
+                "playback-offset": 0.0,
                 "output": '$ tool status\n{"ready": true}\n</script><script>alert(1)</script>\n',
-                "exit_code": 0,
+                "exit-code": 0,
                 "passed": True,
             },
             {
                 "title": "Fetch REST endpoint",
                 "narration": "Query the JSON health endpoint.",
                 "kind": "rest",
-                "started_at": "2026-12-03T10:00:02.400000+00:00",
+                "start-time": "2026-12-03T10:00:02Z",
                 "offset": 2.4,
                 "duration": 0.6,
-                "playback_offset": 1.4,
+                "playback-offset": 1.4,
                 "output": '{"status":"ok","count":3}',
                 "status": 200,
                 "headers": [["Content-Type", "application/json"], ["Cache-Control", "no-store"]],
@@ -48,11 +49,11 @@ def _sample_recording(*, video_name: str | None = None) -> dict:
                 "title": "Open dashboard",
                 "narration": "Verify the web dashboard loads.",
                 "kind": "web",
-                "started_at": "2026-12-03T10:00:03+00:00",
+                "start-time": "2026-12-03T10:00:03Z",
                 "offset": 3.0,
                 "duration": 0.8,
-                "playback_offset": 2.0,
-                "video_offset": 0.0,
+                "playback-offset": 2.0,
+                "video-offset": 0.0,
                 "output": "Dashboard Ready",
                 "passed": True,
             },
@@ -61,14 +62,51 @@ def _sample_recording(*, video_name: str | None = None) -> dict:
             {
                 "offset": 0.4,
                 "duration": 2.0,
-                "playback_offset": 0.4,
-                "playback_duration": 1.0,
+                "playback-offset": 0.4,
+                "playback-duration": 1.0,
             }
         ],
     }
     if video_name:
         data["video"] = video_name
     return data
+
+
+_V1_KEYS = {
+    "start-time": "started_at",
+    "exit-code": "exit_code",
+    "request-body": "request_body",
+    "video-offset": "video_offset",
+    "playback-offset": "playback_offset",
+    "playback-duration": "playback_duration",
+}
+_V1_TIMES = {
+    "2026-12-03T10:00:00Z": "2026-12-03T10:00:00.250000+00:00",
+    "2026-12-03T10:00:02Z": "2026-12-03T11:00:02.400000+01:00",
+    "2026-12-03T10:00:03Z": "2026-12-03T10:00:03+00:00",
+}
+
+
+def _as_version_1(data: dict) -> dict:
+    """Return the version 1 form of a version 2 recording, with microsecond and offset start times."""
+
+    def convert(item: dict) -> dict:
+        return {
+            _V1_KEYS.get(key, key): _V1_TIMES.get(value, value) if key == "start-time" else value for key, value in item.items()
+        }
+
+    old = convert(data)
+    old["version"] = 1
+    old["steps"] = [convert(step) for step in data["steps"]]
+    old["gaps"] = [convert(gap) for gap in data["gaps"]]
+    return old
+
+
+def _embedded_recording(html: str) -> dict:
+    """Return the recording JSON a rendered player page embeds."""
+    match = re.search(r'<script id="recording-data" type="application/json">(.*?)</script>', html, re.S)
+    assert match, "embedded recording not found"
+    return json.loads(match.group(1))
 
 
 def test_render_recording_is_self_contained_and_escapes_script_tags():
@@ -84,6 +122,22 @@ def test_render_recording_is_self_contained_and_escapes_script_tags():
     assert "prefers-color-scheme" in html
     assert "prefers-reduced-motion" in html
     assert "</script><script>alert(1)</script>" not in html
+
+
+def test_render_recording_upgrades_version_1_keys_and_start_times():
+    html = player.render_recording(_as_version_1(_sample_recording()))
+    assert _embedded_recording(html) == _sample_recording()
+
+
+def test_render_recording_keeps_version_2_recordings_unchanged():
+    data = _sample_recording()
+    data["steps"][1]["request-body"] = '{"name": "demo"}'
+    assert _embedded_recording(player.render_recording(data)) == data
+
+
+def test_player_script_reads_only_version_2_keys():
+    for key in ("started_at", "exit_code", "request_body", "video_offset", "playback_offset", "playback_duration"):
+        assert key not in player._HTML_TEMPLATE, key
 
 
 def test_render_recording_embeds_video_when_present(tmp_path):
@@ -201,11 +255,13 @@ def test_cli_record_session_render_error_exit_codes(tmp_path, monkeypatch):
 
 
 @pytest.mark.slow
-def test_offline_player_controls_themes_and_accessibility(tmp_path):
+@pytest.mark.parametrize("version", [1, 2])
+def test_offline_player_controls_themes_and_accessibility(tmp_path, version):
     playwright = pytest.importorskip("playwright.sync_api")
     html_path = tmp_path / "player.html"
+    data = _sample_recording() if version == 2 else _as_version_1(_sample_recording())
     player.render_recording_file(
-        _write_recording(tmp_path, _sample_recording()),
+        _write_recording(tmp_path, data),
         html_path,
     )
 
@@ -234,6 +290,8 @@ def test_offline_player_controls_themes_and_accessibility(tmp_path):
         page.locator("#btn-step").click()
         page.wait_for_function("() => document.getElementById('btn-play').getAttribute('aria-pressed') === 'false'", timeout=3000)
         assert "ready" in page.locator("#terminal-output").inner_text()
+        assert page.locator("#cli-exit-badge").text_content() == "exit 0"
+        assert page.locator("#recording-meta").text_content().endswith(" · 2026-12-03T10:00:00Z")
 
         # Step runs through gap and REST step (Step 2) and pauses
         page.keyboard.press("n")
@@ -248,7 +306,6 @@ def test_offline_player_controls_themes_and_accessibility(tmp_path):
         page.wait_for_function("() => document.getElementById('btn-play').getAttribute('aria-pressed') === 'false'", timeout=3000)
         assert "Verify the web dashboard loads." in page.locator("#narration-caption").inner_text()
         assert page.locator("#web-panel").is_visible()
-        assert page.locator(".web-marker").count() >= 1
 
         # Back to REST step (Step 2), then Step 1, then p at Step 1 rewinds to 0.0s
         page.keyboard.press("p")
@@ -301,9 +358,9 @@ def test_offline_player_syncs_embedded_webm_during_play(tmp_path):
         webm_path = Path(video_obj.path())
 
         rec = {
-            "version": 1,
+            "version": 2,
             "title": "CLI then Web",
-            "started_at": "2026-12-03T10:00:00+00:00",
+            "start-time": "2026-12-03T10:00:00Z",
             "passed": True,
             "duration": 1.4,
             "video": webm_path.name,
@@ -314,9 +371,9 @@ def test_offline_player_syncs_embedded_webm_during_play(tmp_path):
                     "kind": "cli",
                     "offset": 0.0,
                     "duration": 0.25,
-                    "playback_offset": 0.0,
+                    "playback-offset": 0.0,
                     "output": "ok\n",
-                    "exit_code": 0,
+                    "exit-code": 0,
                     "passed": True,
                 },
                 {
@@ -325,8 +382,8 @@ def test_offline_player_syncs_embedded_webm_during_play(tmp_path):
                     "kind": "web",
                     "offset": 0.25,
                     "duration": 1.15,
-                    "playback_offset": 0.25,
-                    "video_offset": 0.0,
+                    "playback-offset": 0.25,
+                    "video-offset": 0.0,
                     "output": "",
                     "passed": True,
                 },
