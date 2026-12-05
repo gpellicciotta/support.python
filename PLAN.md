@@ -4,9 +4,9 @@ An overview of all tasks and their planning.
 ---
 
 ## Next Milestone
-- [ ] T0177 [needs: T0175, T0176] Reformat the JSON examples in json-output.md and scenario-recording.md as the documentation guidelines require.
+- [ ] T0177 [needs: T0176] Reformat the JSON examples in json-output.md and scenario-recording.md as the documentation guidelines require.
 - [ ] T0176 Write recording format version 2 with kebab-case keys and UTC Z times, documenting every field, and play both versions.
-- [ ] T0175 Rename the agent-files JSON output and skills manifest keys to kebab-case, still reading old manifests.
+- [x] T0175 Rename the agent-files JSON output and skills manifest keys to kebab-case, still reading old manifests.
 - [x] T0174 Rename the agent-digest JSON output keys to kebab-case.
 - [x] T0173 Rename the lint-markdown JSON output keys and rule scope values to kebab-case.
 - [x] T0172 Open v4.0.0 and write processes start times and other dataclass JSON as kebab-case keys and UTC Z times.
