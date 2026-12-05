@@ -35,7 +35,7 @@ FAILED tests/tools/test_processes.py::test_process_info_to_wire_writes_start_tim
 ```
 
 The first integration run failed on a Windows launcher child, so its assertion now accepts descendants.
-Rerun against the old `tables.py` and `processes.py` (exit 1), it fails on the keys:
+With `tables.py` and `processes.py` stashed, `python -m pytest tests/tools/test_processes.py -k utc_start_time -m "slow or not slow" -q` fails on the keys (exit 1):
 
 ```text
 E               AssertionError: assert {'cwd', 'name...d', 'started'} == {'cwd', 'name... 'start-time'}
