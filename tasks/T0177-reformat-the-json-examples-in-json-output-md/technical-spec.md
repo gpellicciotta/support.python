@@ -10,6 +10,7 @@
 
 ### Declared Files
 - docs/specs/json-output.md
+- CHANGELOG.md
 
 ### Tests
 - No automated test applies: the change is documentation only.
