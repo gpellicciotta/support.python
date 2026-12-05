@@ -325,7 +325,7 @@ def test_record_session_records_and_renders_a_version_2_rest_scenario(tmp_path, 
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ready":true}')
+            self.wfile.write(json.dumps({"ready": True, **SECRET_BODY}).encode("utf-8"))
 
         def log_message(self, *_):
             pass
@@ -356,6 +356,7 @@ def test_record_session_records_and_renders_a_version_2_rest_scenario(tmp_path, 
     assert json.loads(run.stdout) == result
     assert result["version"] == 2 and snake_case_keys(result) == []
     assert result["start-time"].endswith("Z") and result["steps"][0]["start-time"].endswith("Z")
+    assert json.loads(result["steps"][0]["output"]) == {"ready": True, **REDACTED_BODY}
     html_path = tmp_path / "out.html"
     render = subprocess.run(
         [*tool, "render", str(target), "--output", str(html_path), "--format", "json"],
@@ -375,3 +376,76 @@ def test_redaction_keeps_numeric_values_of_secret_looking_keys():
     assert '"tokens": 19836' in result and '"recognized_tokens": 19836' in result and '"recovered_tokens": 0' in result
     assert '"token": "[redacted]"' in result
     assert '"api_key": 42.5' in result
+
+
+SECRET_BODY = {
+    "csrf-token": "abc123",
+    "session": {
+        "api-key": None,
+        "token": {"value": "x", "expires": 3600},
+        "refresh_token": ["a", "b"],
+        "tokens": 19836,
+    },
+    "secret": True,
+    "home": "/home/dev/app",
+    "note": "password=hunter2",
+}
+REDACTED_BODY = {
+    "csrf-token": "[redacted]",
+    "session": {"api-key": None, "token": "[redacted]", "refresh_token": "[redacted]", "tokens": 19836},
+    "secret": True,
+    "home": "[redacted]",
+    "note": "password=[redacted]",
+}
+
+
+@pytest.mark.parametrize("indent", [None, 2])
+def test_json_body_redaction_keeps_secrets_quoted_and_body_valid(indent):
+    result = recording._redact_body(json.dumps(SECRET_BODY, indent=indent), None)
+    assert json.loads(result) == REDACTED_BODY
+
+
+def test_json_body_redaction_keeps_layout_line_endings_and_text():
+    multi_line = json.dumps({"name": "café", "items": [1, 2]}, indent=2, ensure_ascii=False).replace("\n", "\r\n") + "\r\n"
+    assert recording._redact_body(multi_line, None) == multi_line
+    one_line = '{"name": "café", "items": [1, 2]}\n'
+    assert recording._redact_body(one_line, None) == one_line
+    assert recording._redact_body('  {"token": "abc"}  ', None) == '  {"token": "[redacted]"}  '
+    assert recording._redact_body('{\r  "token": "abc"\r}\r', None) == '{\r  "token": "[redacted]"\r}\r'
+
+
+def test_text_that_is_not_a_json_object_or_array_keeps_the_text_rules():
+    assert recording._redact_body("42", None) == "42"
+    assert recording._redact_body('"see /home/dev/app"', None) == '"see [redacted]"'
+    assert recording._redact_body("token: abc, then {", None) == "token: [redacted], then {"
+
+
+def test_rest_step_redacts_json_bodies_and_header_values_structurally(monkeypatch, tmp_path):
+    class Response:
+        code = 200
+        headers = {"X-Debug": '{"token": {"id": 7}, "count": 2}', "Set-Cookie": "sid=hidden"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self):
+            return json.dumps(SECRET_BODY).encode("utf-8")
+
+    class Opener:
+        def open(self, request, timeout):
+            return Response()
+
+    monkeypatch.setattr(recording, "build_opener", lambda *_: Opener())
+    source = scenario(
+        tmp_path,
+        {"rest": {"method": "POST", "url": "http://example.test/", "json": {"api-key": {"id": "k"}, "count": 3}}},
+    )
+    step = recording.record_scenario(source, tmp_path / "out.json")["steps"][0]
+    assert json.loads(step["output"]) == REDACTED_BODY
+    assert json.loads(step["request-body"]) == {"api-key": "[redacted]", "count": 3}
+    headers = dict(step["headers"])
+    assert json.loads(headers["X-Debug"]) == {"token": "[redacted]", "count": 2}
+    assert headers["Set-Cookie"] == "[redacted]"

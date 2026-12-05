@@ -158,6 +158,12 @@ Its start times carried microseconds and a `+00:00` offset; the player converts 
 
 Text redaction covers credential labels, authentication and cookie headers, URL hosts and user information, absolute paths, and explicit literals. Use explicit literals for unlabelled secrets or host aliases.
 
+An output, request body, or header value holding a JSON object or array is redacted structurally and stays valid JSON:
+- A string, object, or array under a secret-looking key, such as `csrf-token` or `api-key`, becomes the string `"[redacted]"`.
+- Numbers, booleans, and nulls stay, also under secret-looking keys.
+- Other strings and all keys get the text rules.
+- The document keeps its one-line or two-space-indented layout, its line endings, and its surrounding whitespace.
+
 Chromium masks elements containing matching DOM text, including matches spanning adjacent elements. It also masks password controls and matching form values. Masked elements retain their layout and the original values used by actions and expectations. Masks apply before capture and update as the document changes. The WebM retains native timing. Keep sensitive content out of raster images, canvas, embedded video, CSS-generated text, and closed shadow roots.
 
 ## Offline Player

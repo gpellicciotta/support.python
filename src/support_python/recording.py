@@ -359,6 +359,42 @@ def _redact_text(value: str, literals: Optional[re.Pattern[str]]) -> str:
     return value
 
 
+def _redact_json(value: Any, literals: Optional[re.Pattern[str]]) -> Any:
+    """Return a JSON value with secret-key values replaced and the text rules applied to other strings."""
+    if isinstance(value, dict):
+        return {
+            _redact_text(key, literals): (
+                _REDACTED
+                if isinstance(item, (str, list, dict)) and re.fullmatch(_SECRET_KEY, key, re.IGNORECASE)
+                else _redact_json(item, literals)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_json(item, literals) for item in value]
+    if isinstance(value, str):
+        return _redact_text(value, literals)
+    return value
+
+
+def _redact_body(value: str, literals: Optional[re.Pattern[str]]) -> str:
+    """Redact a JSON object or array structurally, so it stays valid JSON; redact any other text with the text rules."""
+    text = _TERMINAL_ESCAPE.sub("", value)
+    body = text.strip()
+    if body[:1] not in ("{", "["):
+        return _redact_text(value, literals)
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return _redact_text(value, literals)
+    newline = next((ending for ending in ("\r\n", "\n", "\r") if ending in body), None)
+    serialized = json.dumps(_redact_json(data, literals), indent=2 if newline else None, ensure_ascii=False)
+    if newline and newline != "\n":
+        serialized = serialized.replace("\n", newline)
+    start = text.index(body)
+    return text[:start] + serialized + text[start + len(body) :]
+
+
 def _literal_pattern(steps: list[ScenarioStep]) -> Optional[re.Pattern[str]]:
     literals = {value for step in steps for value in step.redact}
     for step in steps:
@@ -571,6 +607,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
     title, steps = load_scenario(source)
     literals = _literal_pattern(steps)
     redact = partial(_redact_text, literals=literals)
+    redact_body = partial(_redact_body, literals=literals)
     recorded: list[dict[str, Any]] = []
     start_time = _timestamp()
     start = monotonic()
@@ -598,7 +635,7 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                 elif step.kind == "rest":
                     entry.update(method=step.action["method"], url=redact(step.action["url"]))
                     if "json" in step.action:
-                        entry["request-body"] = redact(json.dumps(step.action["json"], indent=2))
+                        entry["request-body"] = redact_body(json.dumps(step.action["json"], indent=2))
                 try:
                     if step.kind == "cli":
                         result = _run_cli(step.action, source.resolve().parent, timeout, events)
@@ -618,10 +655,10 @@ def record_scenario(source: Path, target: Path, *, gap_threshold: float = 2.0, t
                     entry.update(result)
                 except runtime_errors as exc:
                     error = str(exc) if isinstance(exc, RuntimeError) else f"{type(exc).__name__} while running {step.kind}"
-                entry["output"] = redact(entry["output"])
+                entry["output"] = redact_body(entry["output"])
                 if "headers" in entry:
                     entry["headers"] = [
-                        [redact(key), _REDACTED if re.fullmatch(_SECRET_KEY, key, re.IGNORECASE) else redact(value)]
+                        [redact(key), _REDACTED if re.fullmatch(_SECRET_KEY, key, re.IGNORECASE) else redact_body(value)]
                         for key, value in entry["headers"]
                     ]
                 if error:
