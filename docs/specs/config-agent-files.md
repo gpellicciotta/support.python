@@ -60,19 +60,19 @@ A definition with the name of a built-in tool replaces that tool.
 | :----------------------- | :----------- | :------- | :------------------------------------------------------- |
 | `name`                   | string       | yes      | Tool name; implied by the object key in the object form  |
 | `command`                | string       | yes      | Executable name used to detect the tool                  |
-| `target_file`            | string       | yes      | Global instructions file that receives the guarded block |
-| `review_args`            | list[string] | no       | Headless review arguments; empty when omitted            |
-| `fallback_paths`         | list[string] | no       | Executable paths tried when `command` is not on `PATH`   |
-| `skills_dir`             | string, null | no       | Skills directory; `null` means the tool has none         |
-| `native_skill_discovery` | boolean      | no       | Tool finds skills itself; default `false`                |
-| `legacy_skills_dirs`     | list[string] | no       | Old skills directories to clean up                       |
-| `bootstrap_skill_names`  | list[string] | no       | Skill names owned before a manifest exists               |
+| `target-file`            | string       | yes      | Global instructions file that receives the guarded block |
+| `review-args`            | list[string] | no       | Headless review arguments; empty when omitted            |
+| `fallback-paths`         | list[string] | no       | Executable paths tried when `command` is not on `PATH`   |
+| `skills-dir`             | string, null | no       | Skills directory; `null` means the tool has none         |
+| `native-skill-discovery` | boolean      | no       | Tool finds skills itself; default `false`                |
+| `legacy-skills-dirs`     | list[string] | no       | Old skills directories to clean up                       |
+| `bootstrap-skill-names`  | list[string] | no       | Skill names owned before a manifest exists               |
 | `aliases`                | list[string] | no       | Alternative names accepted on the command line           |
 
-- Tool keys are the `snake_case` names above; `kebab-case` spellings are accepted.
+- Tool keys are the kebab-case names above; `snake_case` spellings, such as `target_file`, are also accepted.
 - Any other key is an error: `tool '{{name}}' has unknown keys`.
 - Paths expand `~`.
-- `review_args` entries may use the placeholders `{prompt}`, `{target_file}`, and `{timeout}`.
+- `review-args` entries may use the placeholders `{prompt}`, `{target_file}`, and `{timeout}`.
 
 ## Example
 ```json
@@ -85,11 +85,18 @@ A definition with the name of a built-in tool replaces that tool.
   "tools": {
     "my-assistant": {
       "command": "my-assistant",
-      "target_file": "~/.my-assistant/INSTRUCTIONS.md",
-      "skills_dir": "~/.my-assistant/skills",
-      "native_skill_discovery": true,
-      "review_args": ["--prompt", "{prompt}", "--timeout", "{timeout}"],
-      "aliases": ["assistant"]
+      "target-file": "~/.my-assistant/INSTRUCTIONS.md",
+      "skills-dir": "~/.my-assistant/skills",
+      "native-skill-discovery": true,
+      "review-args": [
+        "--prompt",
+        "{prompt}",
+        "--timeout",
+        "{timeout}"
+      ],
+      "aliases": [
+        "assistant"
+      ]
     }
   }
 }

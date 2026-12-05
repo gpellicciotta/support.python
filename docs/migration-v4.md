@@ -17,6 +17,7 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 | `lint-markdown` | `rules`              | `scope` values such as `code_fence`  | `code-fence`; plugins keep `code_fence` in Python |
 | `agent-digest`  | `generate`           | `dry_run`                            | `dry-run`                                         |
 | `agent-digest`  | `generate`, `check`  | `digest.max_bytes`                   | `digest.max-bytes`                                |
+| `agent-files`   | `list`               | `instructions_file`, `skills_dir`    | `instructions-file`, `skills-dir`                 |
 
 ---
 
@@ -29,3 +30,11 @@ Upgrading from v2.x? Read [migration-v3.md](migration-v3.md) first.
 `LintIssue.to_dict` returns `rule-id` and `rule-name` instead of `rule_id` and `rule_name`.
 
 `ProcessInfo.to_wire` returns the `processes list` JSON form; the `started` attribute is unchanged.
+
+---
+
+## Files
+`agent-files` writes `schema-version` instead of `schema_version` in each skills manifest, such as `.dev-guidelines-skills.json`.
+It still reads manifests with `schema_version`, so existing skills directories keep working.
+Older `agent-files` versions read the new manifests as malformed and fall back to the legacy skill list.
+Tool definitions accept both key spellings; the config spec and error messages now use kebab-case, such as `target-file`.

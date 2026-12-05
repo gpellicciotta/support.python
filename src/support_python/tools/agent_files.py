@@ -297,8 +297,8 @@ def collect_tools_info() -> list[dict[str, str | bool]]:
                 "available": executable != "not found",
                 "executable": executable,
                 "version": version,
-                "instructions_file": str(tool.target_file),
-                "skills_dir": str(tool.skills_dir) if tool.skills_dir else "n/a",
+                "instructions-file": str(tool.target_file),
+                "skills-dir": str(tool.skills_dir) if tool.skills_dir else "n/a",
             }
         )
     return entries
@@ -313,8 +313,8 @@ def print_tools(logger: CliLogger | None = None) -> None:
             "available" if i["available"] else "unavailable",
             str(i["executable"]),
             str(i["version"]),
-            str(i["instructions_file"]),
-            str(i["skills_dir"]),
+            str(i["instructions-file"]),
+            str(i["skills-dir"]),
         )
         for i in collect_tools_info()
     ]
@@ -568,7 +568,7 @@ def load_skills_manifest(
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         names = data["skills"]
         if (
-            data.get("schema_version") != SKILLS_MANIFEST_SCHEMA_VERSION
+            data.get("schema-version", data.get("schema_version")) != SKILLS_MANIFEST_SCHEMA_VERSION
             or data.get("source") != SKILLS_MANIFEST_SOURCE
             or not isinstance(names, list)
             or not all(isinstance(name, str) for name in names)
@@ -584,7 +584,7 @@ def load_skills_manifest(
 def write_skills_manifest(skills_dir: Path, skill_names: list[str]) -> None:
     """Record the skill directory names this script owns in skills_dir."""
     manifest = {
-        "schema_version": SKILLS_MANIFEST_SCHEMA_VERSION,
+        "schema-version": SKILLS_MANIFEST_SCHEMA_VERSION,
         "source": SKILLS_MANIFEST_SOURCE,
         "skills": sorted(set(skill_names)),
     }
@@ -915,7 +915,7 @@ def install_skills(
                 _remove_skill_file(skills_dir, name)
     if not dry_run:
         manifest = {
-            "schema_version": SKILLS_MANIFEST_SCHEMA_VERSION,
+            "schema-version": SKILLS_MANIFEST_SCHEMA_VERSION,
             "source": source_of_manifest,
             "version": version,
             "skills": sorted({*result.installed, *result.unchanged, *kept}),

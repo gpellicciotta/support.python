@@ -8,7 +8,7 @@ Sources are the tool modules in [tools/](../../src/support_python/tools/) and [c
 ## Common Rules
 - Each invocation prints exactly one JSON document and a newline on `stdout`.
 - Log messages go to `stderr` in JSON mode.
-- Field names use `snake_case`; status values use `kebab-case`.
+- Field names and status values use kebab-case, as the [JSON Guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/json-guidelines.md) require.
 - Paths are strings; tools show them relative to the repository root or current directory when possible.
 - Optional fields are omitted, never `null`, unless a field table says `null` is possible.
 - The exit code follows the text mode: `0` for success, `1` for findings or failures, `2` for invalid arguments.
@@ -65,8 +65,8 @@ An array with one entry per configured tool.
 | `available`         | boolean | The executable was found                             |
 | `executable`        | string  | Resolved path, or `not found`                        |
 | `version`           | string  | First line of `--version`, `unknown`, or `not found` |
-| `instructions_file` | string  | Global instructions file                             |
-| `skills_dir`        | string  | Skills directory, or `n/a` when the tool has none    |
+| `instructions-file` | string  | Global instructions file                             |
+| `skills-dir`        | string  | Skills directory, or `n/a` when the tool has none    |
 
 ### `sync` and `check`
 An array with one entry per selected tool; also for `sync --dry-run`.

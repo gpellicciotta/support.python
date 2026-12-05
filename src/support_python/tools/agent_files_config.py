@@ -129,9 +129,9 @@ def resolve_markers(
         raise ValueError("'marker' must be a non-empty string")
     clean = marker.strip()
     if marker_begin is not None and (not isinstance(marker_begin, str) or not marker_begin.strip()):
-        raise ValueError("'marker_begin' must be a non-empty string")
+        raise ValueError("'marker-begin' must be a non-empty string")
     if marker_end is not None and (not isinstance(marker_end, str) or not marker_end.strip()):
-        raise ValueError("'marker_end' must be a non-empty string")
+        raise ValueError("'marker-end' must be a non-empty string")
     begin = (
         marker_begin.strip() if marker_begin else (DEFAULT_MARKER_BEGIN if clean == DEFAULT_MARKER else f"<!-- BEGIN {clean} -->")
     )
@@ -159,22 +159,22 @@ def build_tool_from_dict(data: dict[str, Any], default_legacy_skills: tuple[str,
         )
     for req in ("name", "command", "target_file"):
         if not isinstance(data.get(req), str) or not data[req].strip():
-            raise ValueError(f"tool definition requires non-empty string '{req}'")
+            raise ValueError(f"tool definition requires non-empty string '{req.replace('_', '-')}'")
     skills_raw = data.get("skills_dir")
     if skills_raw is not None and (not isinstance(skills_raw, str) or not skills_raw.strip()):
-        raise ValueError("tool 'skills_dir' must be a non-empty string or null")
+        raise ValueError("tool 'skills-dir' must be a non-empty string or null")
     native = data.get("native_skill_discovery", False)
     if not isinstance(native, bool):
-        raise ValueError("tool 'native_skill_discovery' must be a boolean")
+        raise ValueError("tool 'native-skill-discovery' must be a boolean")
     raw_review = data.get("review_args")
-    review_tpl = list(_validate_str_list(raw_review, "review_args")) if raw_review is not None else None
+    review_tpl = list(_validate_str_list(raw_review, "review-args")) if raw_review is not None else None
     review_fn: Callable[[str, str, int], list[str]] = (
         default_review_args
         if review_tpl is None
         else lambda p, t, to: [arg.format(prompt=p, target_file=t, timeout=to) for arg in review_tpl]
     )
     bootstrap = (
-        _validate_str_list(data["bootstrap_skill_names"], "bootstrap_skill_names")
+        _validate_str_list(data["bootstrap_skill_names"], "bootstrap-skill-names")
         if "bootstrap_skill_names" in data
         else default_legacy_skills
     )
@@ -183,11 +183,11 @@ def build_tool_from_dict(data: dict[str, Any], default_legacy_skills: tuple[str,
         command=data["command"].strip(),
         target_file=Path(data["target_file"]).expanduser(),
         review_args=review_fn,
-        fallback_paths=tuple(Path(p).expanduser() for p in _validate_str_list(data.get("fallback_paths", []), "fallback_paths")),
+        fallback_paths=tuple(Path(p).expanduser() for p in _validate_str_list(data.get("fallback_paths", []), "fallback-paths")),
         skills_dir=Path(skills_raw).expanduser() if skills_raw else None,
         native_skill_discovery=native,
         legacy_skills_dirs=tuple(
-            Path(p).expanduser() for p in _validate_str_list(data.get("legacy_skills_dirs", []), "legacy_skills_dirs")
+            Path(p).expanduser() for p in _validate_str_list(data.get("legacy_skills_dirs", []), "legacy-skills-dirs")
         ),
         bootstrap_skill_names=bootstrap,
         aliases=_validate_str_list(data.get("aliases", []), "aliases"),

@@ -790,7 +790,9 @@ class SyncToolSkillsTests(unittest.TestCase):
 class SkillPruningTests(unittest.TestCase):
     """Stale skill and stale file pruning, always against temporary directories."""
 
-    def _setup(self, tmp_dir: str, manifest_skills: list[str] | None = None) -> tuple["sync_mod.Tool", list[Path], Path]:
+    def _setup(
+        self, tmp_dir: str, manifest_skills: list[str] | None = None, schema_key: str = "schema_version"
+    ) -> tuple["sync_mod.Tool", list[Path], Path]:
         src_root = Path(tmp_dir) / "skills"
         skill_dir = src_root / "kept-skill"
         skill_dir.mkdir(parents=True)
@@ -802,7 +804,7 @@ class SkillPruningTests(unittest.TestCase):
             (target / name / "SKILL.md").write_text("skill text", encoding="utf-8")
         if manifest_skills is not None:
             (target / sync_mod.SKILLS_MANIFEST_NAME).write_text(
-                json.dumps({"schema_version": 1, "source": "dev-guidelines", "skills": manifest_skills}),
+                json.dumps({schema_key: 1, "source": "dev-guidelines", "skills": manifest_skills}),
                 encoding="utf-8",
             )
 
@@ -828,7 +830,21 @@ class SkillPruningTests(unittest.TestCase):
             self.assertTrue((target / "plan-task-usage").is_dir())
             self.assertTrue((target / "synced").is_dir())
             manifest = json.loads((target / sync_mod.SKILLS_MANIFEST_NAME).read_text(encoding="utf-8"))
-            self.assertEqual(manifest, {"schema_version": 1, "source": "dev-guidelines", "skills": ["kept-skill"]})
+            self.assertEqual(manifest, {"schema-version": 1, "source": "dev-guidelines", "skills": ["kept-skill"]})
+
+    def test_update_reads_both_manifest_schema_key_spellings(self) -> None:
+        for schema_key in ("schema-version", "schema_version"):
+            with self.subTest(schema_key=schema_key), tempfile.TemporaryDirectory() as tmp_dir:
+                tool, skills, target = self._setup(tmp_dir, ["kept-skill", "renamed-skill"], schema_key=schema_key)
+
+                ok, output = self._run(tool, skills, "sync")
+
+                self.assertTrue(ok)
+                self.assertNotIn("malformed", output)
+                self.assertIn("sync: pruned stale skill 'renamed-skill'", output)
+                manifest = json.loads((target / sync_mod.SKILLS_MANIFEST_NAME).read_text(encoding="utf-8"))
+                self.assertEqual(manifest["schema-version"], 1)
+                self.assertNotIn("schema_version", manifest)
 
     def test_update_prunes_plan_owned_skills_and_preserves_unlisted_skills(self) -> None:
         names = ("plan-task-usage-guidelines", "research-guidelines")
@@ -1611,8 +1627,8 @@ class SupportPythonAgentFilesCliTests(unittest.TestCase):
                     "available": False,
                     "executable": "not found",
                     "version": "not found",
-                    "instructions_file": str(fake_target),
-                    "skills_dir": str(fake_skills),
+                    "instructions-file": str(fake_target),
+                    "skills-dir": str(fake_skills),
                 },
             )
 
@@ -2056,11 +2072,11 @@ class ToolRegistryAndAddedToolTests(unittest.TestCase):
             tool_cfg = {
                 "name": "claude-code",
                 "command": "claude",
-                "target_file": str(target_file),
-                "skills_dir": str(target_skills),
-                "native_skill_discovery": True,
+                "target-file": str(target_file),
+                "skills-dir": str(target_skills),
+                "native-skill-discovery": True,
             }
-            (root / ".agent-files.json").write_text(json.dumps({"replace_tools": True, "tools": [tool_cfg]}), encoding="utf-8")
+            (root / ".agent-files.json").write_text(json.dumps({"replace-tools": True, "tools": [tool_cfg]}), encoding="utf-8")
             env = {**os.environ, "PYTHONPATH": str(SRC_DIR)}
             exe = shutil.which("agent-files", path=str(Path(sys.executable).parent))
             cmd = [exe] if exe else [sys.executable, str(_MODULE_PATH)]
@@ -2087,6 +2103,19 @@ class ToolRegistryAndAddedToolTests(unittest.TestCase):
             self.assertEqual(res_sync.returncode, 0, res_sync.stderr)
             self.assertIn("Keep it short.", target_file.read_text(encoding="utf-8"))
             self.assertTrue((target_skills / "int-skill" / "SKILL.md").is_file())
+            manifest = json.loads((target_skills / sync_mod.SKILLS_MANIFEST_NAME).read_text(encoding="utf-8"))
+            self.assertEqual(manifest["schema-version"], 1)
+            self.assertNotIn("schema_version", manifest)
+            res_list = subprocess.run(
+                [*cmd, "list", "--format", "json"], cwd=root, env=env, capture_output=True, text=True, timeout=30
+            )
+            self.assertEqual(res_list.returncode, 0, res_list.stderr)
+            (entry,) = json.loads(res_list.stdout)
+            self.assertEqual(
+                sorted(entry),
+                ["available", "command", "executable", "instructions-file", "skills-dir", "tool", "version"],
+            )
+            self.assertEqual((entry["instructions-file"], entry["skills-dir"]), (str(target_file), str(target_skills)))
             res_clean = subprocess.run([*cmd, "check"], cwd=root, env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(res_clean.returncode, 0, res_clean.stderr)
             target_file.write_text("Edited target file causing drift.\n", encoding="utf-8")
@@ -2152,6 +2181,35 @@ class AgentFilesKeyDiagnosticsTests(unittest.TestCase):
             cfg_mod.build_tool_from_dict({"name": "x", "command": "x", "target-file": "t", "bad_key": 1})
         self.assertIn("bad-key", str(ctx.exception))
         self.assertIn("'x'", str(ctx.exception))
+
+    def test_invalid_tool_values_are_named_with_kebab_case_keys(self) -> None:
+        from support_python.tools import agent_files_config as cfg_mod
+
+        base = {"name": "x", "command": "x", "target-file": "t"}
+        cases = [
+            ({"native-skill-discovery": "yes"}, "tool 'native-skill-discovery' must be a boolean"),
+            ({"skills-dir": ""}, "tool 'skills-dir' must be a non-empty string or null"),
+            ({"review-args": "x"}, "'review-args' must be a list of non-empty strings"),
+            ({"legacy-skills-dirs": [""]}, "'legacy-skills-dirs' must be a list of non-empty strings"),
+            ({"target-file": ""}, "tool definition requires non-empty string 'target-file'"),
+        ]
+        for extra, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError) as ctx:
+                    cfg_mod.build_tool_from_dict({**base, **extra})
+                self.assertEqual(str(ctx.exception), message)
+
+    def test_invalid_marker_lines_are_named_with_kebab_case_keys(self) -> None:
+        from support_python.tools import agent_files_config as cfg_mod
+
+        for kwargs, message in (
+            ({"marker_begin": " "}, "'marker-begin' must be a non-empty string"),
+            ({"marker_end": " "}, "'marker-end' must be a non-empty string"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError) as ctx:
+                    cfg_mod.resolve_markers(**kwargs)
+                self.assertEqual(str(ctx.exception), message)
 
     def test_clash_warnings_use_given_logger_and_name_the_tool(self) -> None:
         from support_python.tools import agent_files_config as cfg_mod
@@ -2377,7 +2435,7 @@ class InstallSkillsTests(unittest.TestCase):
         self.assertEqual(result.installed, ["alpha", "beta"])
         self.assertEqual((result.unchanged, result.skipped, result.pruned), ([], [], []))
         self.assertEqual((self.target / "alpha" / "SKILL.md").read_bytes(), (self.source / "alpha" / "SKILL.md").read_bytes())
-        self.assertEqual(self.manifest(), {"schema_version": 1, "source": "plan", "version": "1.2.3", "skills": ["alpha", "beta"]})
+        self.assertEqual(self.manifest(), {"schema-version": 1, "source": "plan", "version": "1.2.3", "skills": ["alpha", "beta"]})
 
     def test_second_run_is_unchanged_and_outdated_skill_is_reinstalled(self) -> None:
         sync_mod.install_skills(self.target, self.source, **self.options)
