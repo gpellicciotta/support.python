@@ -2,7 +2,7 @@
 
 ### Summary
 - `agent-files list --format json` omits `executable` and `version` for an unavailable tool.
-- It omits `version` when `--version` prints nothing, fails, or times out, and `skills-dir` when the tool has none.
+- It omits `version` when `--version` prints nothing, exits nonzero, fails, or times out, and `skills-dir` when the tool has none.
 - The text table keeps the `not found`, `unknown`, and `n/a` placeholders; its guard test passed before the change too.
 - The installed entry point test covers a missing tool without a skills directory.
 - The JSON output spec, migration guide, and CHANGELOG describe the change.
@@ -27,6 +27,16 @@ FAILED tests/tools/test_agent_files.py::ToolRegistryAndAddedToolTests::test_inst
 6 failed, 2 passed in 5.30s
 ```
 
+### Round 1 rework red phase
+`python -m pytest tests/tools/test_agent_files.py -k "list_json_omits_version" -q -p no:cacheprovider --color=no` with the nonzero exit subtest and before the return code check (exit 1); distinct error, failure, and summary lines:
+
+```text
+[... 44 lines omitted ...]
+E                   AssertionError: Lists differ: [{'to[141 chars]e', 'version': 'error: unknown option', 'instr[81 chars]md'}] != [{'to[141 chars]e', 'instructions-file': 'C:\\Users\\giova\\Ap[45 chars]md'}]
+[... 20 lines omitted ...]
+1 failed, 1 passed, 3 subtests passed in 2.63s
+```
+
 ### Green phase
 `python scripts/devops.py check` (exit 0): lint, format, fast suite, slow suite, and build.
 
@@ -35,9 +45,9 @@ All checks passed!
 [... 2 lines omitted ...]
 184 files already formatted
 [... 26 lines omitted ...]
-1335 passed, 10 skipped, 193 subtests passed in 13.55s
+1335 passed, 10 skipped, 194 subtests passed in 13.37s
 [... 16 lines omitted ...]
-======================= 204 passed, 1 skipped in 47.63s =======================
+======================= 204 passed, 1 skipped in 46.14s =======================
 [... 346 lines omitted ...]
 Successfully built support_python-4.0.0rc0.tar.gz and support_python-4.0.0rc0-py3-none-any.whl
 ```

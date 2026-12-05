@@ -2,7 +2,7 @@
 
 ### Behavior
 - `collect_tools_info` leaves out `executable` and `version` when the command cannot be resolved; `available` is `false`.
-- It leaves out `version` when `--version` prints nothing, fails, or times out.
+- It leaves out `version` when `--version` prints nothing, exits nonzero, fails to start, or times out.
 - It leaves out `skills-dir` when the tool definition has no skills directory.
 - `tool`, `command`, `available`, and `instructions-file` are always present.
 - The `list` text table still shows `not found`, `unknown`, and `n/a` in those cells.

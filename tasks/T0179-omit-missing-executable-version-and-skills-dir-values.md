@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-05T14:20:10Z"
+review_round: 2
+review_requested_at: "2026-12-05T14:22:48Z"
+review_session: codex-20261205-30cf0b
 ---
 # T0179: Omit missing executable, version, and skills-dir values from agent-files list JSON instead of placeholder strings
 
@@ -56,4 +57,18 @@ See [technical-spec.md](T0179-omit-missing-executable-version-and-skills-dir-val
 
 - [2026-12-05] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-05] **[Review]**
+  Round 1 rejected by @codex: The omission behavior works for missing commands, empty output, and exceptions.
+  - Findings: [review-findings-1.md](T0179-omit-missing-executable-version-and-skills-dir-values/review-findings-1.md).
+
+- [2026-12-05] **[Implement]**
+  Addressed round 1: version is omitted when --version exits nonzero, with a failing subtest first.
+
+- [2026-12-05] **[Verify]**
+  Reran python scripts/devops.py check after the rework; all stages pass.
+  - 1335 fast and 204 slow tests passed.
+
+- [2026-12-05] **[Review]**
+  Round 2 requested (mode: agent).
 
