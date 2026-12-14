@@ -12,7 +12,7 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 74.6, input: 79633, output: 5892, cache_read: 743305}
+  worker: {turns: 2, duration_s: 87.5, input: 90521, output: 6765, cache_read: 925104}
 work_duration: 77.8
 ---
 # T0119: Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
