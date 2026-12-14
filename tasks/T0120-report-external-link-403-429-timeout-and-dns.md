@@ -1,11 +1,11 @@
 ---
 id: T0120
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0120-report-external-link-403-429-timeout-and-dns
+worktree: .plan/work/T0120-report-external-link-403-429-timeout-and-dns
+status: active
+started_at: "2026-12-14T06:55:15Z"
 ended_at: —
 review: agent
 preview: none
