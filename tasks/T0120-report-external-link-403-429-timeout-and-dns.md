@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-14T07:01:11Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261214-9e4b04
-work_duration: 410.6
+work_duration: 410.8
 ---
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
