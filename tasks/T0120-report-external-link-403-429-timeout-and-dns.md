@@ -27,3 +27,7 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 ## Execution Log
 - [2026-12-14] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-14] **[Implement]**
+  Added LinkErrorPolicy, warnings, the --link-error-statuses option and setting, and one 429 retry.
+
