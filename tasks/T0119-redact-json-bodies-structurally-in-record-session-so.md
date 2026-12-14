@@ -40,3 +40,6 @@ A recorded REST response containing `"csrf-token":"..."` became `"csrf-token":[r
   Completion validation found 1 errors; pending fix turn 1 of 2.
   - TF020.
 
+- [2026-12-14] **[Implement]**
+  Verified structural JSON redaction in recording.py and tests already landed on main in commit bf1c0b8.
+
