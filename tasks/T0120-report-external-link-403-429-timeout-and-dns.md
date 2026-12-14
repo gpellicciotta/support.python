@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 339.2, input: 38, output: 30686, cache_read: 1626448, cache_write: 128753}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-14T07:01:11Z"
 ---
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
@@ -38,4 +41,7 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 
 - [2026-12-14] **[Doc]**
   Size note: 9 counted files, about 250 lines; option, setting, tests, and docs cannot merge separately.
+
+- [2026-12-14] **[Review]**
+  Round 1 requested (mode: agent).
 
