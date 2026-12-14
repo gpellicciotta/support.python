@@ -18,7 +18,7 @@ protocol: standard
 A recorded REST response containing `"csrf-token":"..."` became `"csrf-token":[redacted]`, which is invalid JSON, so the player could not pretty-print it. When a step's output, request body or header value parses as JSON, walk it: replace the values of secret keys with the string `"[redacted]"` (keeping numbers), apply the text redaction rules to other string values only, and serialize it back. Test first with a body holding a token, a number under a secret-looking key and a machine path.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0119.
+- [x] **[Implement]** Implement required changes for T0119.
 - [ ] **[Verify]**    Verify implementation with automated test suites.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
