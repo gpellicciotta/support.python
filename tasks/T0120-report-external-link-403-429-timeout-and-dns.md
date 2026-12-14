@@ -1,6 +1,7 @@
 ---
 id: T0120
 owner: "@claude"
+session: claude-20261214-a21479
 needs: []
 branch: task/T0120-report-external-link-403-429-timeout-and-dns
 worktree: .plan/work/T0120-report-external-link-403-429-timeout-and-dns
