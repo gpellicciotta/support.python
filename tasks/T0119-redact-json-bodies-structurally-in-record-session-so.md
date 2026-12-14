@@ -19,7 +19,7 @@ A recorded REST response containing `"csrf-token":"..."` became `"csrf-token":[r
 
 ## Task Execution Steps
 - [x] **[Implement]** Implement required changes for T0119.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [x] **[Verify]**    Verify implementation with automated test suites.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
