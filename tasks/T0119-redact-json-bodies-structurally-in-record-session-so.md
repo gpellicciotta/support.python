@@ -1,11 +1,11 @@
 ---
 id: T0119
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0119-redact-json-bodies-structurally-in-record-session-so
+worktree: .plan/work/T0119-redact-json-bodies-structurally-in-record-session-so
+status: active
+started_at: "2026-12-14T07:02:22Z"
 ended_at: —
 review: agent
 preview: none
