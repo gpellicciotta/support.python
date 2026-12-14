@@ -10,6 +10,7 @@ import fnmatch
 import os
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Iterable, List, Optional, Set, Tuple, Union
 
 
+from support_python.markdown.links import LinkErrorPolicy, is_network_failure, retry_after_seconds
 from support_python.markdown.profiles import LintProfile, get_profile
 from support_python.markdown.registry import LintContext, Rule, RuleRegistry
 from support_python.markdown.rules import DEFAULT_REGISTRY
@@ -63,6 +65,14 @@ DEFAULT_EXCLUDES = [
 ]
 
 
+@dataclass(frozen=True)
+class LinkFailure:
+    """Why an external link failed validation, and whether that is an ``ERROR`` or a ``WARNING``."""
+
+    reason: str
+    severity: str = "ERROR"
+
+
 @dataclass
 class LintIssue:
     """One lint finding: where it is, which rule raised it, and whether ``fix`` can repair it."""
@@ -77,14 +87,19 @@ class LintIssue:
     fixable: bool = False
 
     def format(self, relative_to: Optional[Path] = None) -> str:
-        """Format the issue as ``path:line:column: ID [name] message``, with the path relative to ``relative_to`` when possible."""
+        """Format the issue as ``path:line:column: ID [name] message``, with the path relative to ``relative_to`` when possible.
+
+        A warning reads ``path:line:column: warning: ID [name] message``.
+        """
         path_str = str(self.file_path)
         if relative_to:
             try:
                 path_str = str(self.file_path.relative_to(relative_to))
             except ValueError:
                 pass
-        return f"{path_str}:{self.line_number}:{self.column_number}: {self.rule_id} [{self.rule_name}] {self.message}"
+        marker = "warning: " if self.severity == "WARNING" else ""
+        location = f"{path_str}:{self.line_number}:{self.column_number}"
+        return f"{location}: {marker}{self.rule_id} [{self.rule_name}] {self.message}"
 
     def to_dict(self, relative_to: Optional[Path] = None) -> dict[str, object]:
         """Serialize this issue as a JSON-compatible dictionary with kebab-case keys."""
@@ -436,8 +451,13 @@ class MarkdownLinter:
         profile: Optional[Union[str, LintProfile]] = None,
         registry: Optional[RuleRegistry] = None,
         github_owners: Optional[Iterable[str]] = None,
+        link_error_statuses: Optional[Union[str, Iterable[str]]] = None,
     ) -> None:
-        """Configure the enabled rules, link checking, project root, profile, rule registry, and trusted GitHub owners."""
+        """Configure the enabled rules, link checking, project root, profile, rule registry, and trusted GitHub owners.
+
+        ``link_error_statuses`` names the link failures that are errors (see :meth:`LinkErrorPolicy.parse`), replacing
+        the profile value; an invalid entry raises ``ValueError``.
+        """
         self.registry: RuleRegistry = registry if registry is not None else DEFAULT_REGISTRY
         resolved_profile = get_profile(profile, self.registry) if isinstance(profile, str) else profile
         self.profile: Optional[LintProfile] = resolved_profile
@@ -468,8 +488,11 @@ class MarkdownLinter:
             self.enabled_rules.discard("MD018")
         self.offline = offline
         self.timeout = timeout
+        if link_error_statuses is None and resolved_profile is not None:
+            link_error_statuses = resolved_profile.link_error_statuses
+        self.link_error_policy = LinkErrorPolicy.parse(link_error_statuses)
         self.project_root = project_root.resolve() if project_root is not None else None
-        self._url_cache: dict[str, Optional[str]] = {}
+        self._url_cache: dict[str, Optional[LinkFailure]] = {}
         self._file_headings_cache: dict[Path, Set[str]] = {}
         self._project_root_cache: dict[Path, Path] = {}
         self._git_ignored_cache: dict[Tuple[Path, Path], bool] = {}
@@ -525,7 +548,7 @@ class MarkdownLinter:
         self._file_headings_cache[path] = slugs
         return slugs
 
-    def _validate_external_url(self, url: str, project_root: Optional[Path] = None) -> Optional[str]:
+    def _validate_external_url(self, url: str, project_root: Optional[Path] = None) -> Optional[LinkFailure]:
         if url in self._url_cache:
             return self._url_cache[url]
 
@@ -561,7 +584,7 @@ class MarkdownLinter:
                             self._url_cache[url] = None
                             return None
                         else:
-                            err = f"Repository file '{repo_rel}' does not exist on disk in '{repo_name}'"
+                            err = LinkFailure(f"Repository file '{repo_rel}' does not exist on disk in '{repo_name}'")
                             self._url_cache[url] = err
                             return err
 
@@ -575,37 +598,38 @@ class MarkdownLinter:
         if check_url.endswith(".git") and "github.com" in netloc:
             check_url = check_url[:-4]
 
-        def _get() -> Optional[str]:
+        retried = False
+
+        def _open(method: str) -> Tuple[Optional[int], Optional[LinkFailure]]:
+            """Return the HTTP status, when the server answered, and the failure, retrying one rate-limited request."""
+            nonlocal retried
             try:
-                req_get = urllib.request.Request(check_url, headers=headers, method="GET")
-                with urllib.request.urlopen(req_get, timeout=self.timeout) as resp:
-                    if resp.status >= 400:
-                        return f"HTTP {resp.status}"
-                    return None
+                req = urllib.request.Request(check_url, headers=headers, method=method)
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    code = resp.status
+                if code < 400:
+                    return code, None
             except urllib.error.HTTPError as e:
-                return f"HTTP {e.code}"
+                code = e.code
+                if code == 429 and not retried:
+                    delay = retry_after_seconds(e.headers.get("Retry-After") if e.headers else None)
+                    if delay is not None and delay <= self.timeout:
+                        retried = True
+                        time.sleep(delay)
+                        return _open(method)
             except Exception as e:
-                return str(e)
+                is_error = not is_network_failure(e) or self.link_error_policy.network
+                return None, LinkFailure(str(e), "ERROR" if is_error else "WARNING")
+            severity = "ERROR" if self.link_error_policy.status_is_error(code) else "WARNING"
+            return code, LinkFailure(f"HTTP {code}", severity)
 
-        status: Optional[str] = None
-        try:
-            req = urllib.request.Request(check_url, headers=headers, method="HEAD")
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                if resp.status in (401, 403, 404, 405):
-                    status = _get()
-                elif resp.status >= 400:
-                    status = f"HTTP {resp.status}"
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403, 404, 405):
-                status = _get()
-            else:
-                status = f"HTTP {e.code}"
-        except Exception:
-            # Fallback to GET on timeout or connection errors
-            status = _get()
+        code, failure = _open("HEAD")
+        # Some servers reject HEAD or drop it, so confirm those failures with GET
+        if code is None or code in (401, 403, 404, 405):
+            _, failure = _open("GET")
 
-        self._url_cache[url] = status
-        return status
+        self._url_cache[url] = failure
+        return failure
 
     def lint_content(
         self,

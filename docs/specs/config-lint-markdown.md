@@ -41,6 +41,7 @@ Each setting takes the first valid value from these sources:
 | `exclude`                    | list    | `[]`          | `excludes`                        | Glob patterns excluded during file discovery  |
 | `plugins`                    | list    | `[]`          |                                   | Rule plugin files or dotted module names      |
 | `github-owners`              | list    | `[]`          |                                   | Owners whose repository links resolve locally |
+| `link-error-statuses`        | list    | `[]`          |                                   | Link failures that are errors                 |
 
 - Rule entries are rule IDs such as `MD001` or rule names such as `aligned-tables`; unknown rules are errors.
 - Rules apply in this order: `rules`, then `enable`, then `disable`.
@@ -48,6 +49,9 @@ Each setting takes the first valid value from these sources:
 - A `plugins` entry ending in `.py` is a file path, relative to the folder of the file that sets it.
   Any other entry is an importable module name.
 - Each plugin defines a callable `register(registry)`.
+- `link-error-statuses` takes strings: statuses of 400 or more, ranges such as `500-599`, and `network`.
+  An empty list keeps the default; an invalid entry is an error.
+  See [External Link Failures](../tools/lint-markdown.md#external-link-failures).
 - The mapping form of `rules` (`{"MD001": false}`) is library-only; the file takes a list.
 
 ## Example
@@ -58,6 +62,7 @@ Each setting takes the first valid value from these sources:
   "disable": ["MD013"],
   "exclude": ["node_modules/**", "CHANGELOG.md"],
   "plugins": ["tools/lint-rules.py"],
-  "github-owners": ["my-org"]
+  "github-owners": ["my-org"],
+  "link-error-statuses": ["404", "410", "network"]
 }
 ```

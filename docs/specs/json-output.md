@@ -251,7 +251,8 @@ The exit code is `1` when `ok` is `false`.
 | Field           | Type          | Meaning                                   |
 | :-------------- | :------------ | :---------------------------------------- |
 | `files-checked` | integer       | Number of Markdown files linted           |
-| `issues`        | array[object] | Issues found; the exit code is `1` if any |
+| `issues`        | array[object] | Errors found; the exit code is `1` if any |
+| `warnings`      | array[object] | Optional. Warnings, keeping exit code `0` |
 
 Issue object, shared by `check` and `fix`:
 
@@ -278,6 +279,17 @@ Issue object, shared by `check` and `fix`:
       "message": "Markdown table columns and delimiter pipes are not vertically aligned",
       "fixable": true
     }
+  ],
+  "warnings": [ // optional
+    {
+      "path": "docs/b.md",
+      "line": 7,
+      "column": 9,
+      "rule-id": "MD018",
+      "rule-name": "valid-external-links",
+      "message": "External link 'https://site.org/page' failed validation: HTTP 403",
+      "fixable": false
+    }
   ]
 }
 ```
@@ -290,7 +302,8 @@ Issue object, shared by `check` and `fix`:
 | `dry-run`       | boolean       | The run wrote nothing                                         |
 | `files-checked` | integer       | Number of Markdown files linted                               |
 | `fixed`         | array[object] | Files that changed: `{"path": string, "fixes": array[issue]}` |
-| `issues`        | array[object] | Issues that remain after fixing; the exit code is `1` if any  |
+| `issues`        | array[object] | Errors that remain after fixing; the exit code is `1` if any  |
+| `warnings`      | array[object] | Optional. Warnings, keeping exit code `0`                     |
 
 ```jsonc
 {

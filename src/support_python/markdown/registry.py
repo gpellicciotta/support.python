@@ -55,6 +55,7 @@ class Rule:
         *,
         line_number: int | None = None,
         column_number: int = 1,
+        severity: str = "ERROR",
     ) -> LintIssue:
         """Construct a LintIssue for this rule at the given location."""
         from support_python.markdown.lint import LintIssue
@@ -66,6 +67,7 @@ class Rule:
             rule_id=self.rule_id,
             rule_name=self.name,
             message=message,
+            severity=severity,
             fixable=self.fixable,
         )
 

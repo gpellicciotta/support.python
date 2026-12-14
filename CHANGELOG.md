@@ -14,7 +14,11 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v4.0.1-pre
+## v4.0.2-pre
+- CLI: Made `lint-markdown` report external link 401, 403, 429, 5xx, timeout, DNS, and connection failures as warnings.
+- CLI: Added `lint-markdown --link-error-statuses` and the `link-error-statuses` setting to name link failures that are errors.
+- CLI: Made `lint-markdown` retry a rate-limited link once when `Retry-After` fits the link timeout.
+- Library: Added the `link_error_statuses` option to `MarkdownLinter` and `LintProfile`; `LintIssue.severity` may be `WARNING`.
 
 ## v4.0.0 [released: 2026-12-05]
 - CLI: Made `record-session` redact JSON bodies structurally, so redacted secrets stay quoted strings and bodies stay valid JSON.

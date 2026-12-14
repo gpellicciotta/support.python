@@ -90,13 +90,18 @@ def _discover_config_path(input_paths: List[Path], repo_root: Path, logger: Opti
     return None
 
 
+def _json_findings(issues: List[LintIssue], repo_root: Path) -> Dict[str, object]:
+    """Return the ``issues`` key with the errors, and the ``warnings`` key only when there are warnings."""
+    findings: Dict[str, object] = {"issues": [i.to_dict(relative_to=repo_root) for i in issues if i.severity != "WARNING"]}
+    warnings = [i.to_dict(relative_to=repo_root) for i in issues if i.severity == "WARNING"]
+    if warnings:
+        findings["warnings"] = warnings
+    return findings
+
+
 def _emit_json_check(logger: CliLogger, files_checked: int, issues: List[LintIssue], repo_root: Path) -> None:
     """Emit the JSON check payload on stdout."""
-    payload = {
-        "files-checked": files_checked,
-        "issues": [issue.to_dict(relative_to=repo_root) for issue in issues],
-    }
-    logger.emit_json(payload)
+    logger.emit_json({"files-checked": files_checked, **_json_findings(issues, repo_root)})
 
 
 def _emit_json_fix(
@@ -118,9 +123,24 @@ def _emit_json_fix(
             }
             for path, fixes in fixed
         ],
-        "issues": [issue.to_dict(relative_to=repo_root) for issue in issues],
+        **_json_findings(issues, repo_root),
     }
     logger.emit_json(payload)
+
+
+def _report_summary(logger: CliLogger, files_checked: int, issues: List[LintIssue], *, quiet_success: bool = False) -> int:
+    """Log how many errors and warnings were found and return the exit code; only errors fail the run."""
+    warnings = sum(issue.severity == "WARNING" for issue in issues)
+    errors = len(issues) - warnings
+    if errors:
+        also = f" and {plural(warnings, 'warning')}" if warnings else ""
+        logger.warn(f"Found {plural(errors, 'lint issue')}{also} across {files_checked} files.")
+        return 1
+    if warnings:
+        logger.warn(f"All {files_checked} markdown files passed linting with {plural(warnings, 'warning')}.")
+    elif not quiet_success:
+        logger.info(f"All {files_checked} markdown files passed linting.")
+    return 0
 
 
 def _fixes_for_file(linter: MarkdownLinter, file_path: Path, raw_bytes: bytes, fixed_bytes: bytes) -> List[LintIssue]:
@@ -173,7 +193,7 @@ def build_linter(
     try:
         resolved = resolve_settings(
             schema,
-            cli={"profile": getattr(args, "profile", None)},
+            cli={"profile": getattr(args, "profile", None), "link-error-statuses": args.link_error_statuses},
             config_path=resolved_cfg if cfg_arg is not None else None,
             logger=logger,
         )
@@ -308,20 +328,13 @@ def run_lint(args: argparse.Namespace, logger: CliLogger, fix: bool) -> int:
                 logger.info(f"Auto-fixed formatting issues in {plural(files_fixed, 'file')}.")
         else:
             _emit_json_check(logger, len(files), total_issues, repo_root)
-        if total_issues:
-            logger.warn(f"Found {plural(len(total_issues), 'lint issue')} across {len(files)} files.")
-            return 1
-        return 0
+        return _report_summary(logger, len(files), total_issues, quiet_success=True)
 
     for issue in total_issues:
         logger.emit(issue.format(relative_to=repo_root))
     if fix and files_fixed > 0:
         logger.info(f"Auto-fixed formatting issues in {plural(files_fixed, 'file')}.")
-    if total_issues:
-        logger.warn(f"Found {plural(len(total_issues), 'lint issue')} across {len(files)} files.")
-        return 1
-    logger.info(f"All {len(files)} markdown files passed linting.")
-    return 0
+    return _report_summary(logger, len(files), total_issues)
 
 
 def get_rules_help() -> str:
@@ -337,6 +350,14 @@ def get_rules_help() -> str:
             "  Without paths, lints every markdown file under the current directory.",
             "  Directory walks skip Git-ignored files; files named explicitly are always linted.",
             f"  Default excludes: {', '.join(DEFAULT_EXCLUDES)}",
+            "",
+            "External link failures (rule MD018):",
+            "  Warnings, which keep exit code 0: HTTP 401, 403, 429, and 5xx, timeouts, DNS errors,",
+            "  and refused or reset connections. Other failures, such as HTTP 404 and 410, are errors.",
+            "  A 429 is retried once when Retry-After asks for at most the link timeout.",
+            "  --link-error-statuses (setting 'link-error-statuses') replaces this choice: the named",
+            "  statuses are errors, other statuses of 400 or more warn, and 'network' makes connection",
+            f"  errors and timeouts errors. Example: {TOOL_NAME} check --link-error-statuses 404,410,500-599,network",
         ]
     )
 
@@ -358,6 +379,7 @@ def build_harness() -> ToolHarness:
             f"{TOOL_NAME} check --profile dev-guidelines docs",
             f"{TOOL_NAME} check --rules MD001,MD017 guidelines",
             f"{TOOL_NAME} check --exclude 'archive/*' --log-file lint.log",
+            f"{TOOL_NAME} check --link-error-statuses 404,410,500-599,network",
             f"{TOOL_NAME} fix docs",
             f"{TOOL_NAME} fix --dry-run docs",
             f"{TOOL_NAME} fix --format json docs",
@@ -385,10 +407,15 @@ def build_harness() -> ToolHarness:
     harness.add_global_argument(
         "--timeout", type=float, default=10.0, metavar="SECONDS", help="external link timeout in seconds (default: 10.0)"
     )
+    harness.add_global_argument(
+        "--link-error-statuses",
+        metavar="STATUSES",
+        help="external link failures that are errors, such as 404,410,500-599,network; others warn (rule MD018)",
+    )
     check_detail = (
         "Lints the markdown files under each path, or under the current directory when no\n"
         "path is given, and prints one line per violation (or a JSON document with --format json).\n"
-        "Exits 1 if any violation is found."
+        "Exits 1 if any violation is found; warnings are printed and counted but keep exit code 0."
     )
     fix_detail = (
         "Rewrites files in-place to normalize line endings, bullet markers, tabs, trailing\n"

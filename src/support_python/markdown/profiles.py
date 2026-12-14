@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from support_python.config import Setting, SettingsSchema, kebab_keys, normalize_config_keys
+from support_python.markdown.links import LinkErrorPolicy
 from support_python.markdown.registry import RuleRegistry
 from support_python.markdown.rules import DEFAULT_REGISTRY
 
@@ -34,6 +35,7 @@ _ALLOWED_PROFILE_KEYS = frozenset(
         "excludes",
         "plugins",
         "github_owners",
+        "link_error_statuses",
     }
 )
 
@@ -54,6 +56,12 @@ PROFILE_SETTINGS = (
     Setting("exclude", "list", [], "Glob patterns excluded during file discovery.", aliases=("excludes",)),
     Setting("plugins", "list", [], "Rule plugin files or dotted module names loaded before the rules."),
     Setting("github-owners", "list", [], "GitHub owners whose repository links resolve to sibling checkouts."),
+    Setting(
+        "link-error-statuses",
+        "list",
+        [],
+        "HTTP statuses, ranges, and 'network' that make MD018 link failures errors; others of 400 or more warn.",
+    ),
 )
 
 
@@ -71,6 +79,7 @@ class LintProfile:
     historical_task_exemptions: bool = False
     excludes: tuple[str, ...] = ()
     github_owners: tuple[str, ...] = ()
+    link_error_statuses: tuple[str, ...] = ()
 
 
 DEFAULT_PROFILE = LintProfile(
@@ -166,6 +175,7 @@ def load_profile(
             historical_task_exemptions=profile.historical_task_exemptions,
             excludes=profile.excludes,
             github_owners=profile.github_owners,
+            link_error_statuses=profile.link_error_statuses,
         )
 
     elif isinstance(profile, str):
@@ -218,6 +228,7 @@ _VALUE_KEYS = {
     "historical-task-exemptions": ("historical_task_exemptions", "historical_tasks"),
     "exclude": ("exclude", "excludes"),
     "github-owners": ("github_owners",),
+    "link-error-statuses": ("link_error_statuses",),
 }
 
 
@@ -268,12 +279,18 @@ def apply_profile_settings(
     if not isinstance(owners_raw, list) or not all(isinstance(x, str) and x.strip() for x in owners_raw):
         raise ValueError(f"'github-owners' must be a list of non-empty strings{where}")
 
+    statuses_raw = values.get("link-error-statuses", list(base.link_error_statuses))
+    if not isinstance(statuses_raw, list) or not all(isinstance(x, str) and x.strip() for x in statuses_raw):
+        raise ValueError(f"'link-error-statuses' must be a list of non-empty strings{where}")
+    LinkErrorPolicy.parse(statuses_raw)
+
     return LintProfile(
         name=base.name,
         enabled_rules=frozenset(enabled),
         historical_task_exemptions=hist,
         excludes=tuple(x.strip() for x in excl_raw),
         github_owners=tuple(x.strip() for x in owners_raw),
+        link_error_statuses=tuple(x.strip() for x in statuses_raw),
     )
 
 

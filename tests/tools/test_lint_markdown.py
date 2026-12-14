@@ -680,7 +680,8 @@ class TestSharedSettings(unittest.TestCase):
         by_name = {entry["name"]: entry for entry in self.json.loads(out)["settings"]}
         self.assertEqual(
             list(by_name),
-            ["profile", "rules", "enable", "disable", "historical-task-exemptions", "exclude", "plugins", "github-owners"],
+            ["profile", "rules", "enable", "disable", "historical-task-exemptions", "exclude", "plugins", "github-owners"]
+            + ["link-error-statuses"],
         )
         self.assertEqual((by_name["plugins"]["value"], by_name["plugins"]["source"]), (["x.py", "y.py"], "env"))
 

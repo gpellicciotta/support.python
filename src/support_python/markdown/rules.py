@@ -392,10 +392,11 @@ class MD018ValidExternalLinks(Rule):
             return []
         issues: list[LintIssue] = []
         for target, raw_target, match_start in _extract_links(ctx.sanitized, external_only=True):
-            err = ctx.linter._validate_external_url(target, project_root=ctx.project_root)
-            if err:
+            failure = ctx.linter._validate_external_url(target, project_root=ctx.project_root)
+            if failure:
                 col = ctx.line.find(target) + 1 or ctx.line.find(raw_target) + 1 or (match_start + 1)
-                issues.append(self.issue(ctx, f"External link '{target}' failed validation: {err}", column_number=col))
+                message = f"External link '{target}' failed validation: {failure.reason}"
+                issues.append(self.issue(ctx, message, column_number=col, severity=failure.severity))
         return issues
 
 
