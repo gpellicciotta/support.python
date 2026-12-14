@@ -1,6 +1,7 @@
 ---
 id: T0119
 owner: "@gemini"
+session: antigravity-20261214-de6896
 needs: []
 branch: task/T0119-redact-json-bodies-structurally-in-record-session-so
 worktree: .plan/work/T0119-redact-json-bodies-structurally-in-record-session-so
