@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 339.2, input: 38, output: 30686, cache_read: 1626448, cache_write: 128753}
 ---
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
