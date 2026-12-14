@@ -34,3 +34,6 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 - [2026-12-14] **[Verify]**
   Red run had 31 failures; devops check then passed with fast and slow suites.
 
+- [2026-12-14] **[Doc]**
+  Size note: 9 counted files, about 250 lines; option, setting, tests, and docs cannot merge separately.
+
