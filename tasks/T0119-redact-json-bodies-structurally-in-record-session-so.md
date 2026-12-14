@@ -26,3 +26,10 @@ A recorded REST response containing `"csrf-token":"..."` became `"csrf-token":[r
 ## Execution Log
 - [2026-12-03] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-14] **[Verify]**
+  Confirmed structural JSON redaction already on main (bf1c0b8); 20 recording tests, 1377 suite tests, and ruff passed.
+  - Files touched: 0.
+  - Lines touched: 0.
+  - Reopenings: 0.
+
