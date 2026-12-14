@@ -21,7 +21,7 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 ## Task Execution Steps
 - [x] **[Implement]** Implement required changes for T0120.
 - [x] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
