@@ -31,3 +31,6 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 - [2026-12-14] **[Implement]**
   Added LinkErrorPolicy, warnings, the --link-error-statuses option and setting, and one 429 retry.
 
+- [2026-12-14] **[Verify]**
+  Red run had 31 failures; devops check then passed with fast and slow suites.
+
