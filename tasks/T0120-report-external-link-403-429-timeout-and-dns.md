@@ -19,7 +19,7 @@ Make `lint-markdown check` rule MD018 fail only on external link failures that m
 Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/technical-spec.md).
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0120.
+- [x] **[Implement]** Implement required changes for T0120.
 - [ ] **[Verify]**    Verify implementation with automated test suites.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
