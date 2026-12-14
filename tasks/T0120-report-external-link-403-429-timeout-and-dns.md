@@ -5,9 +5,9 @@ session: claude-20261214-a21479
 needs: []
 branch: task/T0120-report-external-link-403-429-timeout-and-dns
 worktree: .plan/work/T0120-report-external-link-403-429-timeout-and-dns
-status: active
+status: completed
 started_at: "2026-12-14T06:55:15Z"
-ended_at: —
+ended_at: "2026-12-14T07:02:05Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-14T07:01:11Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261214-9e4b04
 work_duration: 410.8
+completion-commit: 2309c00828fcf0d6f9f3710ffd44e247720622ab
 ---
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
@@ -52,4 +53,7 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 - [2026-12-14] **[Review]**
   Round 1 approved by @gemini: Approved.
   - Findings: [review-findings-1.md](T0120-report-external-link-403-429-timeout-and-dns/review-findings-1.md).
+
+- [2026-12-14] **[Complete]**
+  Task completed successfully.
 
