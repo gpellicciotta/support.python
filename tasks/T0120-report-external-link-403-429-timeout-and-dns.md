@@ -14,7 +14,8 @@ protocol: standard
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
 ## Goals
-Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors.
+Make `lint-markdown check` rule MD018 fail only on external link failures that mean a link is really broken.
+Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/technical-spec.md).
 
 ## Task Execution Steps
 - [ ] **[Implement]** Implement required changes for T0120.
