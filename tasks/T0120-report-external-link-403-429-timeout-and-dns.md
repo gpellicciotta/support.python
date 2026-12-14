@@ -13,9 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 339.2, input: 38, output: 30686, cache_read: 1626448, cache_write: 128753}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-14T07:01:11Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261214-9e4b04
 ---
 # T0120: Report external link 403, 429, timeout and DNS failures as warnings, with an option naming HTTP statuses that stay errors
 
@@ -27,7 +29,7 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 - [x] **[Implement]** Implement required changes for T0120.
 - [x] **[Verify]**    Verify implementation with automated test suites.
 - [x] **[Doc]**       Update documentation and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-14] **[Doc]**
@@ -44,4 +46,8 @@ Follow [technical-spec.md](T0120-report-external-link-403-429-timeout-and-dns/te
 
 - [2026-12-14] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-14] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0120-report-external-link-403-429-timeout-and-dns/review-findings-1.md).
 
