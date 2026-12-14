@@ -5,9 +5,9 @@ session: antigravity-20261214-de6896
 needs: []
 branch: task/T0119-redact-json-bodies-structurally-in-record-session-so
 worktree: .plan/work/T0119-redact-json-bodies-structurally-in-record-session-so
-status: active
+status: completed
 started_at: "2026-12-14T07:02:22Z"
-ended_at: —
+ended_at: "2026-12-14T07:04:52Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-14T07:04:11Z"
 reviewed_by: "@claude"
 review_session: claude-20261214-78a20b
+completion-commit: cb02698b01090711a0bf9182f29ef8ea5d883a1a
 ---
 # T0119: Redact JSON bodies structurally in record-session, so redacted secrets stay quoted strings and bodies stay valid JSON
 
@@ -55,4 +56,7 @@ A recorded REST response containing `"csrf-token":"..."` became `"csrf-token":[r
 - [2026-12-14] **[Review]**
   Round 1 approved by @claude: Approved.
   - Findings: [review-findings-1.md](T0119-redact-json-bodies-structurally-in-record-session-so/review-findings-1.md).
+
+- [2026-12-14] **[Complete]**
+  Task completed successfully.
 
