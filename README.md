@@ -2,7 +2,7 @@
 
 General-purpose Python support library and standalone command-line tools, with as few third-party dependencies as possible.
 
-Licensed under the [MIT License](LICENSE.md).
+Licensed under the [MIT License](LICENSE.md); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 See also:
 - [CHANGELOG](CHANGELOG.md)
